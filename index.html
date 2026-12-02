@@ -2248,7 +2248,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
 // ===== APP START =====
 (function () {
   var KEY = 'chartExplained.v1';
-  var DEFAULT_STORE = { profiles: [], clicks: [], activeId: null, settings: { houses: 'placidus', numSys: 'pyth', masters: true, zodiac: 'tropical' } };
+  var DEFAULT_STORE = { profiles: [], clicks: [], activeId: null, settings: { houses: 'placidus', numSys: 'pyth', masters: true, zodiac: 'tropical', tone: 'mum' } };
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
@@ -2569,6 +2569,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     if (ui.cusp) out.push('<div class="note"><b>You\u2019re on the cusp.</b> The Sun changed from ' + SIGNS[ui.cusp[0]].name + ' to ' + SIGNS[ui.cusp[1]].name + ' on or right around your birthday, so depending on the time (and place) you were born you could be either. That\u2019s why cusp babies get different answers from different horoscopes. Tap whichever one you are, or build your full chart and we\u2019ll work it out to the minute.</div>');
     if (ui.sign === null) { out.push('<div class="empty">Pick your sign to see your month.</div></div>'); return out.join(''); }
     var r = signReading(sky, ui.sign), S = r.sign;
+    out.push(wxCard(ui.sign));
     out.push('<div class="card" style="padding:16px;display:flex;gap:14px;align-items:center"><div class="orb" style="width:56px;height:56px;border-radius:28px;font-size:28px">' + S.glyph + VS + '</div><div><div style="font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1">' + S.name + ' \u00B7 ' + sky.label + '</div><div class="small">Born roughly ' + r.dates + ' \u00B7 ruled by ' + r.rulers.map(function (x) { return PLANETS[x].name; }).join(' and ') + '</div></div></div>');
     out.push('<div class="dark-strip"><div class="k">The theme</div><div class="v">' + r.themeText + '</div><div class="s">' + r.themeWhy + '</div></div>');
     out.push('<div class="grid2"><div class="card num" style="padding:14px"><div class="k">Recharge days</div><div class="m">' + (r.recharge.length ? r.recharge.join(', ') : 'Not this month') + '</div><div class="small" style="color:var(--ink2)">' + r.rechargeWhy + '</div></div>' +
@@ -2598,6 +2599,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     });
     var py = personalYear(p.date, new Date().getFullYear()), pm = personalMonth(py.n, new Date().getMonth() + 1), mt = moonToday(c, now);
     var out = ['<div class="stack">' + fviewSeg('forecast') + '<div><h1>What’s coming up</h1><p class="lede">Where the planets are heading, compared with where they were when you were born. Astrologers call these transits.</p></div>'];
+    out.push(wxCard(signOf(c.pos.sun)));
     out.push('<div class="seg" role="group" aria-label="Forecast range" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [[30, '30 days'], [90, '90 days'], [365, '12 months']].map(function (r) { var lk = !free && r[0] > 30; return '<button type="button" style="white-space:nowrap;padding:0 4px" aria-pressed="' + (ui.range === r[0]) + '" data-act="' + (lk ? 'paywall:forecast' : 'range:' + r[0]) + '">' + r[1] + (lk ? ' ' + ICON.lock.replace('<svg ', '<svg style="width:11px;height:11px;vertical-align:-1px" ') : '') + '</button>'; }).join('') + '</div>');
     out.push('<div class="dark-strip"><div class="k">Today</div><div class="v">' + mt.phase + ' in ' + mt.sign + '</div><div class="s">' + mt.text.replace(mt.phase + ' in ' + mt.sign, 'The Moon is here') + '</div></div>');
     out.push('<div class="dark-strip"><div class="k">Numbers layer</div><div class="v">Personal Year ' + py.n + ' · Personal Month ' + pm.n + '</div><div class="s">Numerology’s timing cycle, running alongside the planets. ' + pm.working + '.</div></div>');
@@ -2856,6 +2858,45 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       LESSONS.map(function (l, i) { return '<details class="lesson" id="lesson-' + l.id + '"' + (ui.lesson === l.id ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span><span style="flex:1">' + l.title + '</span><span class="plus" aria-hidden="true">+</span></summary><div class="body">' + l.body + '</div></details>'; }).join('') + '</div>';
   }
 
+  // ---------- Sky weather (free taster) ----------
+  // Reads daily-weather.json (hot/mum lines). Order: station day, planet in your Sun sign, retrograde, Moon-in-sign.
+  var WX = { data: null, asked: false };
+  function wxLoad() {
+    if (WX.asked) return; WX.asked = true;
+    try { fetch('daily-weather.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { WX.data = d; render(); } }).catch(function () {}); } catch (e) {}
+  }
+  function wxStation(id, ms) {
+    var d0 = new Date(ms); d0.setHours(0, 0, 0, 0);
+    var a = d0.getTime(), b = a + 86400000, ra = retroAt(id, a), rb = retroAt(id, b);
+    if (ra === rb) return null;
+    var lo = a, hi = b;
+    for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (retroAt(id, mid) === ra) lo = mid; else hi = mid; }
+    return { rx: rb, ms: (lo + hi) / 2 };
+  }
+  function wxPick(si, ms) {
+    var D = WX.data; if (!D) return null;
+    var tone = store.settings.tone === 'hot' ? 'hot' : 'mum', dn = Math.floor(ms / 86400000), pos = Astro.positions(Astro.jdFromMs(ms)), time = '', x = null, i, id;
+    function pickFrom(arr) { return arr[dn % arr.length]; }
+    var ids = ['mercury', 'venus', 'mars'];
+    for (i = 0; i < ids.length && !x; i++) {
+      var st = wxStation(ids[i], ms);
+      if (st) { x = D.station_day[ids[i] + (st.rx ? '_rx' : '_direct')]; time = new Date(st.ms).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }); }
+    }
+    var pr = ['venus', 'mars', 'mercury'];
+    for (i = 0; i < pr.length && !x; i++) if (signOf(pos[pr[i]]) === si) x = pickFrom(D.planet_in_your_sign[pr[i]]);
+    for (i = 0; i < ids.length && !x; i++) if (retroAt(ids[i], ms)) x = pickFrom(D.retrograde_weather[ids[i]]);
+    if (!x) x = D.moon_weather[SIGNS[signOf(pos.moon)].name.toLowerCase()];
+    if (!x) return null;
+    var fill = function (t) { return String(t || '').replace(/\{sun\}/g, SIGNS[si].name).replace(/\{time\}/g, time); };
+    return { h: fill(x.h), body: fill(x[tone]) };
+  }
+  function wxCard(si) {
+    wxLoad();
+    var w = wxPick(si, Date.now()); if (!w) return '';
+    var nudge = isPro() ? '' : (tdPerson() ? ' <button type="button" class="link" data-act="paywall:today">See your personal Today with Pro</button>' : ' <button type="button" class="link" data-act="tab:onboard">Build your chart for a personal daily read</button>');
+    return '<div class="stack-s" style="gap:8px"><div class="dark-strip"><div class="k">Sky weather · ' + SIGNS[si].name + '</div><div class="v" style="font-family:var(--serif);font-style:italic;font-size:18px;font-weight:500;line-height:1.3;margin:4px 0">' + esc(w.h) + '</div><div style="font-size:14px;font-weight:400;line-height:1.45;opacity:.9">' + esc(w.body) + '</div></div><div class="small">For reflection and entertainment.' + nudge + '</div></div>';
+  }
+
   // ---------- Today: the daily sky and numbers (Pro) ----------
   var TD_SEEN = 'duology.todaySeen', TD_STREAK = 'duology.streak';
   var DAY_THEME = {
@@ -3091,6 +3132,8 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     // numerology
     out.push('<section class="stack-s"><h2>Numerology system</h2><div class="grid2"><button type="button" class="opt" aria-pressed="' + (s.numSys === 'pyth') + '" data-act="numsys:pyth"><b>Pythagorean</b><span>Most widely used</span></button><button type="button" class="opt" aria-pressed="' + (s.numSys === 'chaldean') + '" data-act="numsys:chaldean"><b>Chaldean</b><span>Older, sound-based</span></button></div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px"><div><b id="mlabel" style="font-size:14px">Keep master numbers</b><div class="small">11, 22 and 33 don’t get reduced</div></div><button type="button" class="switch" role="switch" aria-checked="' + s.masters + '" aria-labelledby="mlabel" data-act="masters"><i></i></button></div></section>');
+    // sky lines tone (free)
+    out.push('<section class="stack-s"><h2>Daily sky lines</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px"><div><b id="tlabel" style="font-size:14px">Hot and spicy \uD83C\uDF36\uFE0F</b><div class="small">' + (s.tone === 'hot' ? 'On: cheeky, spicy wording. Not one for if your mum might see it.' : 'Off: clean wording, safe for anyone looking over your shoulder.') + '</div></div><button type="button" class="switch" role="switch" aria-checked="' + (s.tone === 'hot') + '" aria-labelledby="tlabel" data-act="tone"><i></i></button></div></section>');
     // feedback
     out.push('<section class="stack-s" id="feedback"><h2>Feedback</h2><p class="small" style="margin:0;color:var(--ink2)">We\u2019re a small team, so what you tell us really does shape the next update. What would you change?</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('Duology feedback') + '">Send feedback</a></section>');
     // privacy
@@ -3395,6 +3438,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       case 'houses': s.houses = arg; save(); render(); break;
       case 'numsys': s.numSys = arg; save(); render(); break;
       case 'masters': s.masters = !s.masters; save(); render(); break;
+      case 'tone': s.tone = s.tone === 'hot' ? 'mum' : 'hot'; save(); render(); break;
       case 'show-all-asp': ui.showAllAsp = true; render(); break;
       case 'learn': ui.lesson = arg; go('learn'); break;
       case 'add-profile':
