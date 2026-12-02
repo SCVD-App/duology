@@ -1,0 +1,55 @@
+{
+  "_readme": "Duology free 'sky weather' bank. Every line has 'hot' (spicy) and 'mum' (clean). 'h' is the weather headline. Placeholders: {name}, {sun} (the person's Sun sign), {planet}, {time}. Order of use: station day first, then a planet in the person's Sun sign, then retrograde, then the Moon-in-sign weather. Show a small 'for entertainment' tag. Use the name roughly 1 day in 3.",
+  "moon_weather": {
+    "aries":       { "h": "Gusty and impatient, with a chance of action", "hot": "Moon in Aries: short fuses and big ideas. Great for starting things, terrible for waiting in queues.", "mum": "Moon in Aries: quick energy and a bias for action. Good for starting things, not so good for waiting in queues." },
+    "taurus":      { "h": "Slow, sunny and snack-friendly", "hot": "Moon in Taurus: comfort is the whole agenda. Good food, soft clothes, zero urge to be productive.", "mum": "Moon in Taurus: steady and comfort-seeking. Good food, soft clothes and a slower pace suit it well." },
+    "gemini":      { "h": "Changeable, with scattered chat showers", "hot": "Moon in Gemini: your attention is a browser with 47 tabs open. Chatty, curious and easily distracted.", "mum": "Moon in Gemini: curious, chatty and a little scattered. Great for conversations and quick errands." },
+    "cancer":      { "h": "Soft rain, comfort-food conditions", "hot": "Moon in Cancer: feelings are running close to the surface. Stay home, feed someone, cry at an ad if you must.", "mum": "Moon in Cancer: tender and home-loving. A good day for family, a home-cooked meal and an early night." },
+    "leo":         { "h": "Bright and dramatic, main-character weather", "hot": "Moon in Leo: you want to be seen and you're not subtle about it. Wear the good outfit.", "mum": "Moon in Leo: warm, generous and happy to be noticed. A good day to wear the good outfit." },
+    "virgo":       { "h": "Clear and fussy, ideal for sorting things", "hot": "Moon in Virgo: you will alphabetise something today and enjoy it. Weirdly good for admin.", "mum": "Moon in Virgo: practical and detail-minded. A good day for tidying, planning and getting admin done." },
+    "libra":       { "h": "Mild and sociable, indecision likely", "hot": "Moon in Libra: charming, agreeable and unable to pick a restaurant. Flirting is on the forecast.", "mum": "Moon in Libra: fair-minded and sociable, though picking a restaurant may take a while." },
+    "scorpio":     { "h": "Humid and intense, with secrets in the air", "hot": "Moon in Scorpio: deep feelings, long stares, selective sharing. Not a day for small talk.", "mum": "Moon in Scorpio: intense and private, with feelings running deep. Not a day for small talk." },
+    "sagittarius": { "h": "Fresh and restless, escape-the-house conditions", "hot": "Moon in Sagittarius: you want out, you want adventure and you want it now. Cancel something boring.", "mum": "Moon in Sagittarius: upbeat and restless. A good day for fresh air, travel plans and big ideas." },
+    "capricorn":   { "h": "Cool and sensible, productive overcast", "hot": "Moon in Capricorn: sober, focused and mildly judgemental. Get the hard jobs done, then reward yourself.", "mum": "Moon in Capricorn: focused and practical. A good day to get the hard jobs done." },
+    "aquarius":    { "h": "Odd and electric, unpredictable breezes", "hot": "Moon in Aquarius: detached, original and allergic to being told what to do. Expect strange ideas.", "mum": "Moon in Aquarius: original and a little detached. A good day for fresh ideas and some personal space." },
+    "pisces":      { "h": "Foggy and dreamy, watch for drifting", "hot": "Moon in Pisces: soft edges, big feelings and a mind in another postcode. Trust your gut, check your bank balance.", "mum": "Moon in Pisces: dreamy and soft-edged. Trust your intuition, and keep an eye on the practical details." }
+  },
+  "planet_in_your_sign": {
+    "venus": [
+      { "h": "Cloudy with a chance of flirtation", "hot": "Venus is in your sign today, {sun}, so you're about 40% more charming than usual and 100% aware of it.", "mum": "Venus is in your sign today, {sun}, so charm and warmth come easily." },
+      { "h": "Warm front moving in, romance likely", "hot": "Venus is passing through {sun}. Compliments land, texts get answered and someone may be thinking about you.", "mum": "Venus is passing through {sun}. A good stretch for friendships, kind words and treating yourself." },
+      { "h": "Scattered compliments, clearing to charm", "hot": "Venus has moved into {sun}. Use your powers wisely, or at least entertainingly.", "mum": "Venus has moved into {sun}. A pleasant spell for relationships, money decisions and enjoying nice things." },
+      { "h": "Sunny spells, with a risk of catching feelings", "hot": "Venus in {sun} means your love life is getting a weather upgrade. Maybe don't text the ex.", "mum": "Venus in {sun} brings a softer, friendlier mood to your relationships." }
+    ],
+    "mars": [
+      { "h": "Hot and bothered, short-fuse warnings in force", "hot": "Mars is in your sign, {sun}. Loads of drive, a thin patience and a strong urge to win arguments you don't need.", "mum": "Mars is in your sign, {sun}. Plenty of drive, but patience runs a little thin, so pick your battles." },
+      { "h": "Gusty winds, tie down the temper", "hot": "Mars is blowing through {sun}. Great for the gym and getting things done, rough on anyone who walks slowly in front of you.", "mum": "Mars is moving through {sun}. Great for exercise and getting things done. Take a breath before replying to annoying messages." },
+      { "h": "Heatwave of motivation, avoid regrettable emails", "hot": "Mars in {sun}: you're unstoppable until about 3pm. Draft the angry email, don't send it.", "mum": "Mars in {sun}: you've got energy and determination to spare. Draft the tough message, then sleep on it." }
+    ],
+    "mercury": [
+      { "h": "Chatty with scattered opinions", "hot": "Mercury is in {sun}: your mouth is running faster than your brain. Brilliant for writing, risky for group chats.", "mum": "Mercury is in {sun}: thoughts and words come quickly. Great for writing, but re-read before you send." },
+      { "h": "Clear skies for decisions, typos likely", "hot": "Mercury is passing through {sun}. Sharp thinking all round, though your phone will still autocorrect you into trouble.", "mum": "Mercury is passing through {sun}. Sharp thinking all round, with a few typos to catch." },
+      { "h": "Heavy traffic of ideas, take the back roads", "hot": "Mercury in {sun} means ideas are arriving faster than you can use them. Write them down before they escape.", "mum": "Mercury in {sun} means ideas are arriving thick and fast. Write them down before they escape." }
+    ]
+  },
+  "retrograde_weather": {
+    "mercury": [
+      { "h": "Mercury retrograde: technical difficulties likely", "hot": "Mercury is retrograde, so your phone, your car and your group chat may all pick today to misbehave. Back things up and don't sign anything in a hurry.", "mum": "Mercury is retrograde, so double-check messages, plans and gear, and back things up." },
+      { "h": "Mercury retrograde: delays and do-overs ahead", "hot": "Mercury is still retrograde, so the universe is basically saying 'read it again'. Expect delays, and the odd text to the wrong person.", "mum": "Mercury is still retrograde. Expect a few delays and revisits, and re-read before you hit send." }
+    ],
+    "venus": [
+      { "h": "Venus retrograde: old flames and second thoughts", "hot": "Venus is retrograde, so an ex may reappear and your taste in everything gets questioned. Maybe skip the big purchase and the big declaration.", "mum": "Venus is retrograde, a time to revisit relationships, money and taste rather than commit to anything new." }
+    ],
+    "mars": [
+      { "h": "Mars retrograde: low energy, short tempers", "hot": "Mars is retrograde, so motivation is on a go-slow and tempers are on a hair trigger. Pace yourself and pick your fights.", "mum": "Mars is retrograde: energy runs lower and tempers shorter, so pace yourself." }
+    ]
+  },
+  "station_day": {
+    "mercury_rx":     { "h": "Mercury turns retrograde at {time} today", "hot": "Mercury turns retrograde at {time} today. Last call to send the important thing before technology starts taking the mickey.", "mum": "Mercury turns retrograde at {time} today. A good moment to send anything important, and to start double-checking your plans." },
+    "mercury_direct": { "h": "Mercury turns direct at {time} today", "hot": "Mercury turns direct at {time} today. The fog starts to lift, though it takes a few days to feel it.", "mum": "Mercury turns direct at {time} today. Things start moving forward again, though it can take a few days to feel it." },
+    "venus_rx":       { "h": "Venus turns retrograde at {time} today", "hot": "Venus turns retrograde at {time} today. Relationships and spending enter their review period. Think twice before the big romantic gesture.", "mum": "Venus turns retrograde at {time} today. Relationships and money enter a review period, so think twice before big commitments." },
+    "venus_direct":   { "h": "Venus turns direct at {time} today", "hot": "Venus turns direct at {time} today. The heart gets its steering back.", "mum": "Venus turns direct at {time} today. Relationships and money can move forward again." },
+    "mars_rx":        { "h": "Mars turns retrograde at {time} today", "hot": "Mars turns retrograde at {time} today. Energy goes on a go-slow, and so should your temper.", "mum": "Mars turns retrograde at {time} today. Energy runs lower for a while, so pace yourself." },
+    "mars_direct":    { "h": "Mars turns direct at {time} today", "hot": "Mars turns direct at {time} today. The handbrake comes off. Go on, start the thing.", "mum": "Mars turns direct at {time} today. Your drive starts to return, so it's a good time to start things again." }
+  }
+}

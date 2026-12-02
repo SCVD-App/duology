@@ -1,0 +1,107 @@
+{
+  "_readme": "Duology daily sky lines. Each line has 'hot' (spicy) and 'mum' (clean). Placeholders: {name}, {sun}, {moon}, {rising}. If the user has no name saved, drop ', {name}' / ' {name}' and its comma. Use the name on roughly 1 day in 3, not every day. Event days lead with the sky event; slow days (no major event) use the 'slow_day' bank, which leans on the chart. Always show a small 'for entertainment' tag in the app.",
+  "toggle": {
+    "question": "Do you like your notifications hot and spicy, or are you worried your mother might see them?",
+    "hot_label": "Hot and spicy 🌶️",
+    "mum_label": "Mum might see 😇",
+    "default": "hot"
+  },
+  "event": {
+    "mercury_rx": [
+      { "hot": "Mercury's retrograde again, {name}. Don't text your ex, don't sign shit, don't trust anyone's directions.", "mum": "Mercury's retrograde again, {name}. Don't text your ex, don't sign anything big, don't trust anyone's directions." },
+      { "hot": "Mercury's backwards. Expect crossed wires, lost keys and at least one email you'll regret, {name}.", "mum": "Mercury's backwards. Expect crossed wires, lost keys and at least one email you'll regret, {name}." },
+      { "hot": "Retrograde Mercury says reread everything twice. Yes, even that. Especially that.", "mum": "Retrograde Mercury says reread everything twice. Yes, even that. Especially that." }
+    ],
+    "venus_rx": [
+      { "hot": "Venus is retrograde. Not the day to kick ass and take names, {name}. Take a few names, leave the asses alone.", "mum": "Venus is retrograde. Not the day to kick butt and take names, {name}. Take a few names, leave the butts alone." },
+      { "hot": "Venus is backwards. Exes will resurface, and so will your bad taste in people, {name}.", "mum": "Venus is backwards. Exes will resurface, and so will your questionable taste in people, {name}." },
+      { "hot": "Venus retrograde. Love and money are in a mood. Don't buy anything big or text anyone you shouldn't.", "mum": "Venus retrograde. Love and money are in a mood. Don't buy anything big or text anyone you shouldn't." }
+    ],
+    "mars_rx": [
+      { "hot": "Mars is retrograde. Your motivation has gone for a smoko, {name}. Don't force it.", "mum": "Mars is retrograde. Your motivation has gone for a smoko, {name}. Don't force it." },
+      { "hot": "Mars retrograde: the anger's on a slow burn. Don't start a fight you can't finish.", "mum": "Mars retrograde: the frustration's on a slow burn. Don't start a fight you can't finish." }
+    ],
+    "full_moon": [
+      { "hot": "Full Moon. Everyone's feral, {name}, including you. Drink some water and stay out of the group chat.", "mum": "Full Moon. Everyone's a bit wild, {name}, including you. Drink some water and stay out of the group chat." },
+      { "hot": "Full Moon. Everything's louder, brighter and a bit much. So are you. Own it.", "mum": "Full Moon. Everything's louder, brighter and a bit much. So are you. Own it." },
+      { "hot": "Full Moon energy, {name}. Emotions are turned up to eleven. Go for a walk before you reply to anything.", "mum": "Full Moon energy, {name}. Emotions are turned up to eleven. Go for a walk before you reply to anything." }
+    ],
+    "new_moon": [
+      { "hot": "New Moon. Fresh start, {name}. Write the plan down before you talk yourself out of it.", "mum": "New Moon. Fresh start, {name}. Write the plan down before you talk yourself out of it." },
+      { "hot": "New Moon. Plant the seed, {name}. Don't dig it up every five minutes to check.", "mum": "New Moon. Plant the seed, {name}. Don't dig it up every five minutes to check." },
+      { "hot": "New Moon vibes. Set one intention. One. Not forty.", "mum": "New Moon vibes. Set one intention. One. Not forty." }
+    ],
+    "eclipse": [
+      { "hot": "Eclipse season. The universe is rearranging the furniture and not asking permission, {name}.", "mum": "Eclipse season. The universe is rearranging the furniture and not asking permission, {name}." },
+      { "hot": "Eclipse energy: things end, things start, nobody gets a warning. Hold on, {name}.", "mum": "Eclipse energy: things end, things start, nobody gets a warning. Hold on, {name}." }
+    ],
+    "hard_aspect": [
+      { "hot": "Mars and Saturn are arm-wrestling today. Don't pick a fight you haven't had coffee for, {name}.", "mum": "Mars and Saturn are arm-wrestling today. Don't pick a fight you haven't had coffee for, {name}." },
+      { "hot": "Tense sky today, {name}. Everyone's one comment from losing it. Be the calm one.", "mum": "Tense sky today, {name}. Everyone's one comment from losing it. Be the calm one." },
+      { "hot": "The sky's a bit snippy today. Not your fault, but you'll probably cop the blame.", "mum": "The sky's a bit snippy today. Not your fault, but you'll probably cop the blame." }
+    ],
+    "soft_aspect": [
+      { "hot": "Easy sky today, {name}. Things flow, so ask for the thing you've been avoiding asking for.", "mum": "Easy sky today, {name}. Things flow, so ask for the thing you've been avoiding asking for." },
+      { "hot": "The planets are getting along for once. Take advantage, {name}.", "mum": "The planets are getting along for once. Take advantage, {name}." },
+      { "hot": "Smooth sky. Good day to say yes to something you'd normally dodge, {name}.", "mum": "Smooth sky. Good day to say yes to something you'd normally dodge, {name}." }
+    ]
+  },
+  "moon_in": {
+    "aries": [
+      { "hot": "Moon in Aries. Short fuse, big mouth. Count to ten before you hit send, {name}.", "mum": "Moon in Aries. Short fuse, big mouth. Count to ten before you hit send, {name}." },
+      { "hot": "Moon in Aries and everyone's in a hurry. You're not late, they're just early.", "mum": "Moon in Aries and everyone's in a hurry. You're not late, they're just early." }
+    ],
+    "taurus": [
+      { "hot": "Moon in Taurus. Today's only goal is snacks. Trust the process, {name}.", "mum": "Moon in Taurus. Today's only goal is snacks. Trust the process, {name}." },
+      { "hot": "Moon in Taurus. Comfort first, hustle second. Nobody's rushing you today.", "mum": "Moon in Taurus. Comfort first, hustle second. Nobody's rushing you today." }
+    ],
+    "gemini": [
+      { "hot": "Moon in Gemini. Your brain has 47 tabs open and one of them is playing music. Close a few, {name}.", "mum": "Moon in Gemini. Your brain has 47 tabs open and one of them is playing music. Close a few, {name}." },
+      { "hot": "Moon in Gemini. Gossip is tempting. Just remember it travels both ways.", "mum": "Moon in Gemini. Gossip is tempting. Just remember it travels both ways." }
+    ],
+    "cancer": [
+      { "hot": "Moon in Cancer. Feelings are loud and the couch is calling, {name}. Answer the couch.", "mum": "Moon in Cancer. Feelings are loud and the couch is calling, {name}. Answer the couch." },
+      { "hot": "Moon in Cancer. Be soft with people today, including the one in the mirror.", "mum": "Moon in Cancer. Be soft with people today, including the one in the mirror." }
+    ],
+    "leo": [
+      { "hot": "Moon in Leo. You're the main character today, {name}. Try not to be a dick about it.", "mum": "Moon in Leo. You're the main character today, {name}. Try not to be a jerk about it." },
+      { "hot": "Moon in Leo. Wear the good shirt. Someone's going to notice, and it's about time.", "mum": "Moon in Leo. Wear the good shirt. Someone's going to notice, and it's about time." }
+    ],
+    "virgo": [
+      { "hot": "Moon in Virgo. You'll notice everything wrong with everything. Nobody asked, {name}. Maybe just fix your own desk.", "mum": "Moon in Virgo. You'll notice everything wrong with everything. Nobody asked, {name}. Maybe just fix your own desk." },
+      { "hot": "Moon in Virgo. Great day to tidy something, tick a list off, and judge nobody out loud.", "mum": "Moon in Virgo. Great day to tidy something, tick a list off, and judge nobody out loud." }
+    ],
+    "libra": [
+      { "hot": "Moon in Libra. You can't pick a restaurant and that's fine. Just choose one, {name}, before everyone starves.", "mum": "Moon in Libra. You can't pick a restaurant and that's fine. Just choose one, {name}, before everyone starves." },
+      { "hot": "Moon in Libra. Harmony is the vibe. Pick your battles, or better, skip them.", "mum": "Moon in Libra. Harmony is the vibe. Pick your battles, or better, skip them." }
+    ],
+    "scorpio": [
+      { "hot": "Moon in Scorpio. Feelings are intense and grudges are fresh. Be nice anyway, {name}. Or don't, just don't get caught.", "mum": "Moon in Scorpio. Feelings are intense and grudges are fresh. Be nice anyway, {name}." },
+      { "hot": "Moon in Scorpio. Deep thoughts, deep feelings. Keep the secrets and drop the grudges.", "mum": "Moon in Scorpio. Deep thoughts, deep feelings. Keep the secrets and drop the grudges." }
+    ],
+    "sagittarius": [
+      { "hot": "Moon in Sagittarius. Big ideas, zero filter. You'll say the quiet part out loud today, {name}.", "mum": "Moon in Sagittarius. Big ideas, zero filter. You'll say the quiet part out loud today, {name}." },
+      { "hot": "Moon in Sagittarius. The adventure itch is real. Even a different route home counts.", "mum": "Moon in Sagittarius. The adventure itch is real. Even a different route home counts." }
+    ],
+    "capricorn": [
+      { "hot": "Moon in Capricorn. Work mode is on whether you like it or not, {name}. Get the boring shit done and take the win.", "mum": "Moon in Capricorn. Work mode is on whether you like it or not, {name}. Get the boring stuff done and take the win." },
+      { "hot": "Moon in Capricorn. Serious day, serious results. Tick the list, then reward yourself.", "mum": "Moon in Capricorn. Serious day, serious results. Tick the list, then reward yourself." }
+    ],
+    "aquarius": [
+      { "hot": "Moon in Aquarius. You're weird today and proud of it, {name}. Lean into it.", "mum": "Moon in Aquarius. You're weird today and proud of it, {name}. Lean into it." },
+      { "hot": "Moon in Aquarius. Detached and a bit odd. Great day for original ideas and awkward small talk.", "mum": "Moon in Aquarius. Detached and a bit odd. Great day for original ideas and awkward small talk." }
+    ],
+    "pisces": [
+      { "hot": "Moon in Pisces. You'll cry at an ad today, {name}. That's not a flaw, that's the sky.", "mum": "Moon in Pisces. You'll cry at an ad today, {name}. That's not a flaw, that's the sky." },
+      { "hot": "Moon in Pisces. Dreamy, soft and easily moved. Let it flow and keep tissues handy.", "mum": "Moon in Pisces. Dreamy, soft and easily moved. Let it flow and keep tissues handy." }
+    ]
+  },
+  "slow_day": [
+    { "hot": "Quiet sky today, {name}. No drama up there, so any drama you find is 100% self-made.", "mum": "Quiet sky today, {name}. No drama up there, so any drama you find is 100% self-made." },
+    { "hot": "Nothing's happening up there, so it's all you today, {name}. {moon} Moon, {rising} rising, no excuses. Go be a bit of a legend.", "mum": "Nothing's happening up there, so it's all you today, {name}. {moon} Moon, {rising} rising, no excuses. Go be a bit of a legend." },
+    { "hot": "Quiet sky. Your {sun} energy has no excuses today, {name}. Go be a legend.", "mum": "Quiet sky. Your {sun} energy has no excuses today, {name}. Go be a legend." },
+    { "hot": "Slow day up there, {name}. Perfect day to lean into that {moon} Moon and stop overthinking it.", "mum": "Slow day up there, {name}. Perfect day to lean into that {moon} Moon and stop overthinking it." },
+    { "hot": "Nothing dramatic in the sky. The drama today is your {rising} rising, and we both know it, {name}.", "mum": "Nothing dramatic in the sky. The drama today is your {rising} rising, and we both know it, {name}." },
+    { "hot": "Cosmic traffic is light today, {name}. Typical {sun}, you'll find a way to make it complicated anyway.", "mum": "Cosmic traffic is light today, {name}. Typical {sun}, you'll find a way to make it complicated anyway." }
+  ]
+}
