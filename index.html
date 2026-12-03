@@ -301,12 +301,12 @@ body.wl .app{background:transparent;border-color:transparent}
 .wlc .wl-brand em{font-style:italic;font-weight:500;color:#A9B6FF}
 .wlc h1{font-size:31px;line-height:1.12;color:#f5f3ee;max-width:88%}
 .wlc .wl-sub{margin:0;font-size:16px;line-height:1.5;color:rgba(245,243,238,.82);max-width:92%}
-.wl-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.wl-steps li{display:flex;gap:14px;align-items:center;padding:13px 14px;border-radius:14px;background:rgba(13,13,13,.72);border:1px solid rgba(245,243,238,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:15px;line-height:1.35}
-.wl-steps b{display:flex;width:30px;height:30px;flex-shrink:0;border-radius:50%;align-items:center;justify-content:center;background:#C9A84C;color:#0d0d0d;font-size:14px}
+.wl-k{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(245,243,238,.6);margin-bottom:-10px}
+.wl-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.wl-steps li{display:flex;gap:14px;align-items:flex-start;padding:0;font-size:15px;line-height:1.35;pointer-events:none}
+.wl-steps b{display:flex;width:28px;height:28px;flex-shrink:0;border-radius:50%;align-items:center;justify-content:center;background:none;border:1.5px solid #C9A84C;color:#C9A84C;font-size:13px}
 .wl-steps span small{display:block;margin-top:2px;font-size:13px;color:rgba(245,243,238,.66)}
-.wl-pills{display:flex;flex-wrap:wrap;gap:8px}
-.wl-pills span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(13,13,13,.72);border:1px solid rgba(245,243,238,.18)}
+.wl-pills{font-size:13.5px;font-weight:600;color:rgba(245,243,238,.85)}
 .wl-btn{height:56px;border:none;border-radius:999px;background:#f5f3ee;color:#14131A;font-size:17px;font-weight:700;padding:0 24px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
 .wl-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .wl-fine{margin:0;font-size:13px;line-height:1.5;color:rgba(245,243,238,.78);max-width:92%}
@@ -2266,13 +2266,14 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       '<div class="wl-brand">Du<em>ology</em></div>' +
       '<div class="stack-s"><h1>Your birth chart and numerology, explained in plain English.</h1>' +
       '<p class="wl-sub">Most birth charts hand you a wall of symbols. Duology tells you what each one means, in words you can actually use.</p></div>' +
+      '<div class="wl-k">How it works</div>' +
       '<ol class="wl-steps">' +
         '<li><b>1</b><span>Your name and birthday<small>Numerology works from your birth name</small></span></li>' +
         '<li><b>2</b><span>Where you were born<small>So we can place the sky over you</small></span></li>' +
         '<li><b>3</b><span>Your chart, in about a minute<small>Planets, numbers and what they mean</small></span></li>' +
       '</ol>' +
-      '<div class="wl-pills"><span>Free to start</span><span>No account</span><span>No ads, ever</span></div>' +
-      '<button type="button" class="wl-btn" data-act="begin">Build my chart</button>' +
+      '<div class="wl-pills">Free to start \u00B7 No account \u00B7 No ads, ever</div>' +
+      '<button type="button" class="wl-btn" data-act="begin">Enter my birth details \u2192</button>' +
       '<p class="wl-fine">Your details stay on this device. Don’t know your birth time? No problem, you can skip it and still get your full chart.</p>' +
       '<button type="button" class="wl-link" data-act="wl-sign">Just want your star sign’s forecast? Start there</button>' +
     '</div>';
