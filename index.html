@@ -172,6 +172,23 @@ nav.tabs svg{width:24px;height:24px}
 .sheet{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 22px 32px;display:flex;flex-direction:column;gap:16px}
 .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sheet-title{font-family:var(--serif);font-size:25px;font-weight:600;line-height:1.1}
+.pm-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;-webkit-overflow-scrolling:touch}
+.pm-track::-webkit-scrollbar{display:none}
+.pm-slide{flex:0 0 100%;scroll-snap-align:center;padding:0 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:330px}
+.pm-slide h3{margin:0;font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15}
+.pm-slide p,.pm-slide ol{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.pm-slide ol{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pm-note{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:16px;background:var(--soft);border:1px solid var(--line2)}
+.pm-note .ic{flex:0 0 34px;height:34px;border-radius:17px;background:#14131A;color:#C9D1FF;border:1.5px solid #8C98F0;font-family:var(--serif);font-size:13px;display:flex;align-items:center;justify-content:center}
+.pm-note .a{font-size:11.5px;color:var(--muted)}
+.pm-note .t{font-size:14px;font-weight:700;line-height:1.25;margin:1px 0 2px}
+.pm-note .b{font-size:13.5px;line-height:1.4}
+.pm-tag{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ink2);margin-bottom:-6px}
+.pm-dots{display:flex;gap:8px;justify-content:center}
+.pm-dots i{width:8px;height:8px;border-radius:4px;background:var(--line2);transition:width .2s,background .2s}
+.pm-dots i.on{width:22px;background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.pm-dots i{transition:none}}
+.promo{padding:14px;display:flex;flex-direction:column;gap:10px;border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px}
 .x{width:44px;height:44px;flex-shrink:0;border-radius:22px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center}
 .sec-k{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
 .sec-k.a{color:var(--accent)}.sec-k.r{color:var(--rust)}.sec-k.m{color:var(--muted)}
@@ -2307,6 +2324,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     }
     out.push('<div><h1>' + esc(p.name.split(/\s+/)[0]) + '’s chart</h1><p class="lede">' + birthLine(c) + '</p></div>');
     out.push(todayEntry());
+    out.push(promoBanner());
     if (!c.hasTime) out.push('<div class="note">No birth time, so no houses or Rising sign. Those depend on which bit of sky was on the horizon when you were born, and that changes every few minutes. <button type="button" class="link" data-act="learn:time">Why?</button> <button type="button" class="link" data-act="edit-profile:' + p.id + '">Add a birth time</button></div>');
     if (c.houseFallback) out.push('<div class="note">Placidus houses don’t work this close to the poles (the maths breaks down), so we’ve used Equal houses instead.</div>');
     out.push('<div class="wheel">' + wheelSVG(c) + '</div>');
@@ -2764,7 +2782,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
   }
   function pushSection() {
     if (!pushConfigured()) return '';
-    var c = pushCfg(), st = pushState(), si = pushSign(), h = '<section class="stack-s" id="push"><h2>Daily sky weather</h2><p class="small" style="margin:0;color:var(--ink2)">One short notification a day: the Moon, any retrograde, and any planet moving through your sign. Free, private, and you can switch it off any time.</p>';
+    var c = pushCfg(), st = pushState(), si = pushSign(), h = '<section class="stack-s" id="push"><h2>Daily sky weather</h2><p class="small" style="margin:0;color:var(--ink2)">One short notification a day: the Moon, any retrograde, and any planet moving through your sign. Free, private, and you can switch it off any time. <button type="button" class="link" style="min-height:0" data-act="promo-open">See how it works</button></p>';
     if (st === 'ios') {
       return h + '<div class="note"><b>On iPhone, add Duology to your Home Screen first.</b><br>1. Tap the Share button in Safari (the square with an arrow).<br>2. Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.<br>3. Open Duology from its new icon, come back to Settings, and switch this on.</div></section>';
     }
@@ -2776,6 +2794,81 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px"><div><b id="pushlabel" style="font-size:14px">Send me a daily notification</b><div class="small">Wording follows the Hot and spicy switch above.</div></div><button type="button" class="switch" role="switch" aria-checked="' + c.on + '" aria-labelledby="pushlabel"' + (PUSH.busy ? ' disabled' : '') + ' data-act="push-toggle"><i></i></button></div>';
     if (PUSH.msg) h += '<div class="note" role="status" aria-live="polite" style="' + (PUSH.ok ? '' : 'border-color:var(--danger)') + '">' + esc(PUSH.msg) + '</div>';
     return h + '</section>';
+  }
+  // ---------- In-app intro to daily sky weather: a banner on the chart screen and a swipeable how-to ----------
+  var PROMO_KEY = 'duology.promoPush';
+  function promoDismissed() { try { return localStorage.getItem(PROMO_KEY) === '1'; } catch (e) { return false; } }
+  function promoDismiss() { try { localStorage.setItem(PROMO_KEY, '1'); } catch (e) {} }
+  function promoBanner() {
+    if (!pushConfigured() || promoDismissed() || pushCfg().on || pushState() === 'unsupported') return '';
+    return '<div class="promo" role="region" aria-label="New: daily sky weather"><div><b style="font-size:15px">New: your sky weather, every morning</b><div class="small" style="color:var(--ink2);margin-top:2px">A short forecast on your lock screen: the Moon, any retrograde, any planet in your sign. Free, private, and you pick the time.</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="height:46px;flex:1" data-act="promo-open">See how it works</button><button type="button" class="btn-ghost" data-act="promo-dismiss">Not now</button></div></div>';
+  }
+  function pmNote(title, body) {
+    return '<div class="pm-note" aria-hidden="false"><div class="ic">Du</div><div style="min-width:0"><div class="a">Duology · now</div><div class="t">' + title + '</div><div class="b">' + body + '</div></div></div>';
+  }
+  function promoSheet() {
+    var slides = [
+      '<h3>Your sky, on your lock screen</h3><p>One short note each morning: the Moon, any retrograde, and any planet moving through your sign. Here’s what one looks like.</p>' +
+        pmNote('Libra · Mild and sociable, indecision likely', 'Hey Sam. Moon in Libra: fair-minded and sociable, though picking a restaurant may take a while.') +
+        '<p>Free for everyone. Your personal “Today in the sky” stays a Pro treat.</p>',
+      '<h3>Mum or Hot and spicy?</h3><p>It starts clean, so it’s safe if your mum glances at your phone. Flip the Hot and spicy switch in Settings for the cheeky version. Same sky, different wording.</p>' +
+        '<div class="pm-tag">Mum (the default)</div>' + pmNote('Libra · Mild and sociable, indecision likely', 'Moon in Libra: fair-minded and sociable, though picking a restaurant may take a while.') +
+        '<div class="pm-tag">Hot and spicy 🌶️</div>' + pmNote('Libra · Mild and sociable, indecision likely', 'Moon in Libra: charming, agreeable and unable to pick a restaurant. Flirting is on the forecast.'),
+      '<h3>Switch it on in four taps</h3><ol><li>Open <b>Settings</b> and scroll to <b>Daily sky weather</b>.</li><li>Pick your sign, add your first name if you like, and choose a time.</li><li>Turn on <b>Send me a daily notification</b>.</li><li>Tap <b>Allow</b> when your phone asks.</li></ol><p>You’ll see “All set”, and the first one arrives at your chosen time. Switch it off the same way, any time.</p>',
+      '<h3>On iPhone? One extra step</h3><ol><li>Open Duology in <b>Safari</b> and tap the Share button (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Duology from its new icon, then follow the four taps.</li></ol><p><b>Android:</b> it works straight from Chrome, no extra step.</p><p><b>Private:</b> your name and sign stay on your phone. We keep only a delivery address for the notification and your send time.</p>'
+    ];
+    return '<div class="scrim" data-act="promo-close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pm-title">' +
+      '<div class="sheet-head"><div><span class="lock">New in Duology</span><div class="sheet-title" id="pm-title">Daily sky weather</div></div><button type="button" class="x" aria-label="Close" data-act="promo-close" id="pm-close">' + ICON.x + '</button></div>' +
+      '<div class="pm-track" id="pm-track" tabindex="0" aria-label="How daily sky weather works. Swipe to see each step.">' + slides.map(function (h, i) { return '<div class="pm-slide" role="group" aria-label="Step ' + (i + 1) + ' of ' + slides.length + '">' + h + '</div>'; }).join('') + '</div>' +
+      '<div class="pm-dots" id="pm-dots" aria-hidden="true">' + slides.map(function (h, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+      '<button type="button" class="btn" id="pm-next" data-act="promo-next">Next</button></div></div>';
+  }
+  function pmIndex(t) { return Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); }
+  function pmSync() {
+    var t = document.getElementById('pm-track'); if (!t) return;
+    var n = t.children.length, i = Math.min(n - 1, pmIndex(t)), d = document.querySelectorAll('#pm-dots i'), b = document.getElementById('pm-next');
+    for (var k = 0; k < d.length; k++) d[k].className = k === i ? 'on' : '';
+    if (b) b.textContent = i === n - 1 ? 'Set it up' : 'Next';
+  }
+  root.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'pm-track') pmSync(); }, true);
+  function promoNext() {
+    var t = document.getElementById('pm-track'); if (!t) return;
+    var n = t.children.length, i = pmIndex(t);
+    if (i >= n - 1) { promoDismiss(); ui.promo = false; go('settings'); setTimeout(function () { var el = document.getElementById('push'); if (el) el.scrollIntoView({ block: 'start' }); }, 30); return; }
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    t.scrollTo({ left: (i + 1) * t.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+    if (calm) pmSync();
+  }
+  // Tapping the notification opens today's forecast here, so it doesn't matter that the notification itself disappears.
+  function wxSheet() {
+    var si = pushSign(), name = (pushCfg().name || '').trim(), card = si === null ? '' : wxCard(si);
+    var body = si === null ? '<p style="margin:0">Choose your sign in Settings → Daily sky weather and today’s forecast will show here.</p>'
+      : (card || '<p style="margin:0;color:var(--ink2)">Loading today’s forecast…</p>');
+    return '<div class="scrim" data-act="wx-close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wx-title">' +
+      '<div class="sheet-head"><div><span class="lock">Daily sky weather</span><div class="sheet-title" id="wx-title">' + (name ? 'Today’s sky, ' + esc(name) : 'Today’s sky weather') + '</div><div class="small">' + fmtDate(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' }) + '</div></div><button type="button" class="x" aria-label="Close" data-act="wx-close" id="wx-close">' + ICON.x + '</button></div>' +
+      body + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="flex:1" data-act="wx-go:forecast">What’s coming up</button><button type="button" class="btn-ghost" data-act="wx-close">Done</button></div></div></div>';
+  }
+  function wxFromPush() {
+    if (ui.screen === 'welcome') return;
+    ui.wxOpen = true; ui.card = null; ui.paywall = null; ui.today = false; ui.promo = false; render();
+  }
+  (function () {
+    try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'duology-daily') wxFromPush(); }); } catch (e) {}
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('from') === 'push') { q.delete('from'); var qs = q.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); window.__wxFromPush = true; }
+    } catch (e) {}
+  })();
+  function shareSection() {
+    return '<section class="stack-s"><h2>Share Duology</h2><div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px"><div class="small" style="color:var(--ink2)">Know someone who’d like their stars and numbers explained in plain English? Send them the link. It’s free to try.</div>' +
+      '<button type="button" class="btn-ghost" data-act="share-app">Share Duology with a friend</button></div></section>';
+  }
+  function shareApp() {
+    var url = 'https://scvd.app/duology?ref=share', text = 'I’ve been using Duology to get my stars and numbers explained in plain English. Have a look:';
+    if (navigator.share) { navigator.share({ title: 'Duology', text: text, url: url }).catch(function () {}); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { toast('Link copied. Paste it into a message to your friend.'); }, function () { toast('Couldn’t copy the link. It’s scvd.app/duology'); }); }
+    else toast('Send them scvd.app/duology');
   }
   root.addEventListener('change', function (e) {
     var id = e.target && e.target.id; if (id !== 'push-si' && id !== 'push-name' && id !== 'push-time') return;
@@ -3018,6 +3111,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     var s = store.settings, p = active(), out = ['<div class="stack">'];
     out.push(proSection());
     out.push(giftSection());
+    out.push(shareSection());
     out.push('<section class="stack-s"><h2>Saved charts</h2>' + store.profiles.map(function (x) {
       var isA = p && x.id === p.id;
       return '<div class="card prof"><div class="avatar">' + esc(initials(x.name)) + '</div><div style="flex:1;min-width:0"><b>' + esc(x.name) + '</b>' + (x.kind === 'pet' ? ' <span class="small">(' + ({ dog: 'dog', cat: 'cat', horse: 'horse', bird: 'bird', rabbit: 'rabbit' }[x.species] || 'pet') + ')</span>' : (x.nowName ? ' <span class="small">now ' + esc(x.nowName) + '</span>' : '')) + (isA ? ' <span class="small">(showing)</span>' : '') + '<div class="small">' + fmtDate(new Date(x.date + 'T00:00:00').getTime()) + ' · ' + (x.time ? fmtTime(x.time) : 'time unknown') + ' · ' + esc(x.placeName) + '</div>' +
@@ -3117,6 +3211,8 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
   function sheet() {
     if (ui.claim) return claimSheet();
     if (ui.paywall) return paywallSheet();
+    if (ui.promo) return promoSheet();
+    if (ui.wxOpen) return wxSheet();
     if (ui.today) return todaySheet();
     var p = active(); if (!ui.card || !p) return '';
     var c = getChart(p), cd;
@@ -3151,9 +3247,9 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     var tabs = (scr === 'onboard' || !active()) ? '' : '<nav class="tabs" aria-label="Main">' + TABS.map(function (t) { return '<button type="button" data-act="tab:' + t[0] + '"' + (scr === t[0] || (scr === 'signs' && t[0] === 'forecast') || (scr === 'report' && t[0] === 'chart') ? ' aria-current="page"' : '') + '>' + ICON[t[0]] + t[1] + '</button>'; }).join('') + '</nav>';
     if (scr === 'welcome') { root.innerHTML = '<main id="main" style="padding:0">' + body + '</main>'; return; }
     root.innerHTML = '<header class="top"><div class="brand">Du<em>ology</em>' + (isPro() ? '<button type="button" class="pro-badge" data-act="tab:settings" aria-label="Duology Pro is active. Open Settings">Pro</button>' : '') + '</div><div class="screen-name">' + NAMES[scr] + '</div></header><main id="main">' + body + '</main>' + tabs + sheet();
-    var anySheet = ui.card || ui.paywall || ui.claim || ui.today;
+    var anySheet = ui.card || ui.paywall || ui.claim || ui.today || ui.promo || ui.wxOpen;
     document.body.style.overflow = anySheet ? 'hidden' : '';
-    if (anySheet && !keepFocus) { var cb = document.getElementById('cl-close') || document.getElementById('td-close') || document.getElementById('pw-close') || document.getElementById('sheet-close'); if (cb) cb.focus(); }
+    if (anySheet && !keepFocus) { var cb = document.getElementById('cl-close') || document.getElementById('td-close') || document.getElementById('pm-close') || document.getElementById('wx-close') || document.getElementById('pw-close') || document.getElementById('sheet-close'); if (cb) cb.focus(); }
     keepFocus = false;
     if (ui.payNote) { var pn = ui.payNote; ui.payNote = ''; toast(pn); }
     if (scr === 'onboard') wireOnboard();
@@ -3343,6 +3439,13 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       case 'close-card': ui.card = null; render(); break;
       case 'today': openToday(false); break;
       case 'close-today': ui.today = false; render(); break;
+      case 'promo-open': ui.promo = true; ui.card = null; ui.paywall = null; ui.today = false; render(); break;
+      case 'promo-close': ui.promo = false; promoDismiss(); render(); break;
+      case 'promo-dismiss': promoDismiss(); render(); break;
+      case 'promo-next': promoNext(); break;
+      case 'wx-close': ui.wxOpen = false; render(); break;
+      case 'wx-go': ui.wxOpen = false; go(arg); break;
+      case 'share-app': shareApp(); break;
       case 'today-go': ui.today = false; go(arg); break;
       case 'range': ui.range = +arg; render(); break;
       case 'tag': ui.tag = arg; render(); break;
@@ -3414,6 +3517,8 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     if (e.key !== 'Escape') return;
     if (ui.claim && ui.claim.state !== 'working') { ui.claim = null; render(); }
     else if (ui.paywall && !ui.payBusy) { ui.paywall = null; render(); }
+    else if (ui.promo) { ui.promo = false; render(); }
+    else if (ui.wxOpen) { ui.wxOpen = false; render(); }
     else if (ui.today) { ui.today = false; render(); }
     else if (ui.card) { ui.card = null; render(); }
   });
@@ -3447,6 +3552,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
   try { if (isPro() && !ui.claim && ui.screen !== 'onboard' && localStorage.getItem(TD_SEEN) !== dayKey()) openToday(true); } catch (e) {}
   render();
   pushStartup();
+  if (window.__wxFromPush) wxFromPush();
   countToday();
 })();
 // ===== APP END =====
