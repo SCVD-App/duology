@@ -27,7 +27,8 @@ function buildMessage(cfg, D, now) {
     Astro.setZodiac(cfg.zodiac === 'sidereal' ? 'sidereal' : 'tropical');
     var w = SkyWx.pick(cfg.si, now, cfg.tone, D);
     if (w) {
-      title = SkyWx.NAMES[cfg.si] + ' · ' + w.h;
+      // The headline alone is the title (long titles get clipped on Android); your sign is in the in-app card.
+      title = w.h;
       body = w.body;
       // use the first name roughly one day in three
       if (cfg.name && Math.floor(now / 86400000) % 3 === 0) body = 'Hey ' + cfg.name + '. ' + body;
