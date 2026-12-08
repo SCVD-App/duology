@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your free month of Duology Pro</title>
+<meta name="description" content="Heard the code word at the end of a clip? Type it in and get a free month of Duology Pro. No card, no sign-up.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14131A;--surface:#1E1C26;--ink:#EEEAF2;--ink2:#D2CCDA;--muted:#A9A3B5;--line:#34313F;--accent:#A9B6FF;--gold:#E4A673;--danger:#FF8A80;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 600px at 50% -10%,#2A2F5255,transparent 70%)}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 64px}
+.brand{font-family:var(--serif);font-size:24px;font-weight:600;margin:6px 0 26px}
+.brand em{font-style:italic;font-weight:500;color:var(--accent)}
+h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;margin:0 0 12px}
+h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+p{margin:0 0 14px;color:var(--ink2)}
+.kick{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:600;margin:20px 0 6px}
+input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px}
+input:focus{outline:none;border-color:var(--accent)}
+button,.btn{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;margin-top:18px;border:0;border-radius:14px;padding:15px 18px;font-weight:700;font-size:17px;background:var(--accent);color:#14131A;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:600;font-size:15px;padding:12px 14px}
+.fine{font-size:13px;color:var(--muted);margin-top:14px}
+.err{color:var(--danger);font-size:15px;margin-top:12px}
+.tokenbox{font-family:Consolas,'SF Mono',monospace;font-size:14px;background:#0f0e14;border:1.5px dashed #4A4657;border-radius:12px;padding:14px;word-break:break-all;user-select:all;margin:14px 0 4px}
+.panel{border:1.5px solid var(--line);border-radius:18px;padding:20px 18px;background:linear-gradient(180deg,#1E1C26,#17161E);margin-top:8px}
+ol{padding-left:20px;color:var(--ink2);margin:8px 0 0} li{margin-bottom:6px}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Du<em>ology</em></div>
+
+  <div id="loading" class="muted">One moment&hellip;</div>
+
+  <!-- the claim form -->
+  <section id="claim" hidden>
+    <div class="kick">Slow news week in the heavens</div>
+    <h1>Your free month of <em>Duology Pro</em></h1>
+    <p>Heard the code word at the end of a clip? Type it in below and the pass is yours. No card, no sign-up, nothing to cancel.</p>
+    <label for="word">The code word</label>
+    <input id="word" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="Type it here">
+    <button id="go" class="btn">Get my free month</button>
+    <div id="err" class="err" hidden></div>
+    <p class="fine">Don't have the word yet? Watch a clip all the way to the end. Spelling doesn't have to be perfect.</p>
+  </section>
+
+  <!-- closed or not open yet -->
+  <section id="closed" hidden>
+    <div class="kick">Giveaway</div>
+    <h1 id="closedTitle">Thanks for dropping by</h1>
+    <p id="closedNote"></p>
+    <a class="btn ghost" href="./">Open Duology free</a>
+  </section>
+
+  <!-- success -->
+  <section id="done" hidden>
+    <div class="kick">You're in</div>
+    <h1>Your <em>Duology Pro</em> pass</h1>
+    <p id="doneLine">Here's your code.</p>
+    <div id="token" class="tokenbox"></div>
+    <button id="copy" class="btn ghost">Copy my code</button>
+    <a id="open" class="btn" href="./">Open Duology and unlock Pro</a>
+    <div class="panel" style="margin-top:22px">
+      <b>If the button doesn't unlock it</b>
+      <ol>
+        <li>Copy the code above.</li>
+        <li>Open Duology and go to <b>Settings</b>.</li>
+        <li>Tap <b>Have a code?</b>, paste it in and tap apply.</li>
+      </ol>
+      <p class="fine" style="margin-top:12px"><b>On iPhone?</b> If you've added Duology to your Home Screen, open it from there and paste the code in. The Home Screen app keeps its own storage, so the button above would unlock Safari and not the Home Screen app.</p>
+    </div>
+    <p class="fine">Your days start now. Keep the code somewhere safe: it unlocks Pro on another device too. No account and no auto-renewal, so nothing happens when the pass ends.</p>
+  </section>
+</div>
+<script>
+(function () {
+  var API = 'https://duology.emblen-scott.workers.dev';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search), src = (q.get('s') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  var tokenVal = '';
+  function show(id) { ['loading', 'claim', 'closed', 'done'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function device() {
+    var d = ''; try { d = localStorage.getItem('duology.promoDev') || ''; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(d)) {
+      var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a);
+      d = 'd' + Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem('duology.promoDev', d); } catch (e) {}
+    }
+    return d;
+  }
+  function done(r) {
+    tokenVal = r.token; $('token').textContent = r.token;
+    $('open').href = './?code=' + encodeURIComponent(r.token);
+    var when = r.expires ? new Date(r.expires).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    $('doneLine').textContent = (r.again ? 'You already claimed one on this device, so here it is again. ' : '') + r.days + ' days of Duology Pro' + (when ? ', running until ' + when + '.' : '.');
+    show('done');
+  }
+  function claim() {
+    var w = $('word').value.trim(), err = $('err'); err.hidden = true;
+    if (!w) { err.textContent = 'Type the code word from the clip.'; err.hidden = false; return; }
+    $('go').disabled = true; $('go').textContent = 'Checking…';
+    fetch(API + '/promo/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ word: w, device: device(), src: src }) })
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (r) {
+        if (r.s === 200 && r.d.token) { done(r.d); return; }
+        if (r.d && r.d.closed) { $('closedTitle').textContent = 'All done for now'; $('closedNote').textContent = r.d.error; show('closed'); return; }
+        err.textContent = (r.d && r.d.error) || 'Something went wrong. Please try again.'; err.hidden = false;
+      })
+      .catch(function () { err.textContent = 'Couldn’t reach Duology. Check your connection and try again.'; err.hidden = false; })
+      .then(function () { $('go').disabled = false; $('go').textContent = 'Get my free month'; });
+  }
+  $('go').onclick = claim;
+  $('word').addEventListener('keydown', function (e) { if (e.key === 'Enter') claim(); });
+  $('copy').onclick = function () {
+    var b = $('copy'), ok = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy my code'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tokenVal).then(ok, function () { prompt('Copy your code:', tokenVal); });
+    else prompt('Copy your code:', tokenVal);
+  };
+  fetch(API + '/promo/status').then(function (r) { return r.json(); }).then(function (s) {
+    if (s.open) { show('claim'); return; }
+    $('closedTitle').textContent = s.soon ? 'Not open just yet' : 'Thanks for dropping by';
+    $('closedNote').textContent = s.note || 'This giveaway isn’t open right now.'; show('closed');
+  }).catch(function () { $('closedNote').textContent = 'Couldn’t reach Duology. Check your connection and try again.'; show('closed'); });
+})();
+</script>
+</body>
+</html>

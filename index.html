@@ -3535,6 +3535,16 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     var q = new URLSearchParams(location.search), paid = q.get('paid'), pending = null;
     try { pending = localStorage.getItem(PENDING_KEY); } catch (e) {}
     if (paid || q.get('payment')) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+    // A pass link (from the giveaway page): ?code=duology_... unlocks Pro by itself, once the Worker confirms the code is real.
+    var linkCode = (q.get('code') || '').trim();
+    if (linkCode) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+      if (parseToken(linkCode) && !isPro() && apiReady()) {
+        api('/verify-token', { token: linkCode }).then(function (r) {
+          if (r.d.valid) { setPro(linkCode); ui.paywall = null; ui.proLost = ''; ui.claim = { state: 'done' }; render(); }
+        }).catch(function () {});
+      }
+    }
     if (q.get('payment') === 'cancelled') ui.payNote = 'Checkout cancelled. Nothing was charged.';
     if (paid && /^cs_(test|live)_[A-Za-z0-9]+$/.test(paid)) {
       try { localStorage.setItem(PENDING_KEY, paid); } catch (e) {}
