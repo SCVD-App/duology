@@ -1226,7 +1226,7 @@ function skyWindow(startMs, days) {
   var moon6 = []; for (var t6 = startMs; t6 < end; t6 += DAY_MS / 4) moon6.push({ ms: t6, sign: signOf(Astro.positions(Astro.jdFromMs(t6)).moon) });
   var f = function (ms, mo) { return new Date(ms).getDate() + (mo ? ' ' + new Date(ms).toLocaleDateString('en-AU', { month: 'short' }) : ''); };
   var sameM = d0.getMonth() === d1.getMonth();
-  var sky = { win: true, days: days, y: d0.getFullYear(), m: d0.getMonth() + 1, start: startMs, end: end, events: ev, moon6: moon6, um: universalMonth(d0.getFullYear(), d0.getMonth() + 1), mid: Astro.positions(Astro.jdFromMs((startMs + end) / 2)),
+  var sky = { win: true, quiet: ev.length === 0, days: days, y: d0.getFullYear(), m: d0.getMonth() + 1, start: startMs, end: end, events: ev, moon6: moon6, um: universalMonth(d0.getFullYear(), d0.getMonth() + 1), mid: Astro.positions(Astro.jdFromMs((startMs + end) / 2)),
     label: f(startMs, !sameM) + ' \u2013 ' + f(end - 1, true), spoken: d0.getDate() + (sameM ? '' : ' ' + d0.toLocaleDateString('en-AU', { month: 'long' })) + ' to ' + d1.getDate() + ' ' + d1.toLocaleDateString('en-AU', { month: 'long' }), span: days === 7 ? 'week' : days === 14 ? 'two weeks' : 'four weeks' };
   _winCache[key] = sky; return sky;
 }
@@ -1541,16 +1541,16 @@ function buildShort0(sky, si, quick) {
     var b1 = best[0], b2 = best[1];
     var qA = (si % 9) + 1, qB = ((si + 4) % 9) + 1, qrp = SIGN_RULER[si], qrn = signNumber(si), the = function (pl) { return (pl === 'sun' || pl === 'moon' ? 'the ' : '') + PLANETS[pl].name; };
     var t1 = b1 ? b1.title.replace(new RegExp(' in ' + S.name + '$'), ' in your sign') : '';
-    p.push({ id: 'qhook', text: b1 ? S.name + ': on the ' + dayOrd(b1.ms) + ', ' + lc1(t1) + '.' : S.name + ': your next ' + (sky.span || 'month') + '.' });
-    p.push({ id: 'qmean', text: (b1 ? b1.read : '') + (b2 ? ' Also watch the ' + dayOrd(b2.ms) + ': ' + lc1(b2.title) + '.' : '') });
+    p.push({ id: 'qhook', text: sky.quiet ? S.name + ': slow news week in the heavens.' : b1 ? S.name + ': on the ' + dayOrd(b1.ms) + ', ' + lc1(t1) + '.' : S.name + ': your next ' + (sky.span || 'month') + '.' });
+    p.push({ id: 'qmean', text: sky.quiet ? 'It’s a Recharge Week. Nothing big is happening up there, so spend it on the things and people that matter. Just be present.' : (b1 ? b1.read : '') + (b2 ? ' Also watch the ' + dayOrd(b2.ms) + ': ' + lc1(b2.title) + '.' : '') });
     p.push({ id: 'qrule', text: (r.rechargeRaw.length ? 'Recharge days: ' + r.rechargeRaw.map(function (x) { return spokenRange(x, sky.win ? sky.start : null); }).join(' and ') + '. ' : '') + S.name + ' is ruled by ' + the(qrp) + ', the planet of the number ' + qrn + '.' });
     p.push({ id: 'qcta', text: 'But ' + (/^[AEIOU]/.test(S.name) ? 'an' : 'a') + ' ' + S.name + ' ' + qA + ' lives this differently to ' + (/^[AEIOU]/.test(S.name) ? 'an' : 'a') + ' ' + S.name + ' ' + qB + '. Don’t wait till next weekend for your forecast. Open Duology and see where the sky is today. Link in bio.' });
     p.forEach(function (x) { x.text = stripTags(x.text); });
     return { quick: true, r: r, parts: p, b1: b1, b2: b2, nA: qA, nB: qB, rn: qrn, rp: qrp, t1: t1 };
   }
-  p.push({ id: 'hook', text: sky.win ? sky.spoken + '. Here’s your ' + (sky.days === 7 ? 'week' : sky.span) + ' ahead, in just over a minute.' : Mon + '. Here’s your month ahead, in just over a minute.' });
-  p.push({ id: 'theme', text: (sky.win ? (sky.days === 7 ? 'This week leans' : 'These ' + sky.span + ' lean') : 'This month leans') + ' on your ' + ord(r.theme) + ' house: ' + HOUSES[r.theme].area + '. That’s where the sky is busiest for you.' });
-  var t2 = r.items.slice().sort(function (a, b) { return b.score - a.score || a.ms - b.ms; }).slice(0, 2).sort(function (a, b) { return a.ms - b.ms; }); p.push({ id: 'items', text: t2.map(function (it, k) { var same = k && dayOrd(it.ms) === dayOrd(t2[0].ms); return (k ? (same ? 'Also on the ' : 'Then on the ') : 'On the ') + dayOrd(it.ms) + ', ' + lc1(it.title) + '. ' + it.read; }).join(' ') });
+  p.push({ id: 'hook', text: sky.quiet ? sky.spoken + '. Slow news week in the heavens. Here’s your week ahead, in just over a minute.' : sky.win ? sky.spoken + '. Here’s your ' + (sky.days === 7 ? 'week' : sky.span) + ' ahead, in just over a minute.' : Mon + '. Here’s your month ahead, in just over a minute.' });
+  p.push({ id: 'theme', text: sky.quiet ? 'No planet changes sign, turns retrograde or goes direct, and there’s no New or Full Moon. The sky is having a quiet one.' : (sky.win ? (sky.days === 7 ? 'This week leans' : 'These ' + sky.span + ' lean') : 'This month leans') + ' on your ' + ord(r.theme) + ' house: ' + HOUSES[r.theme].area + '. That’s where the sky is busiest for you.' });
+  var t2 = r.items.slice().sort(function (a, b) { return b.score - a.score || a.ms - b.ms; }).slice(0, 2).sort(function (a, b) { return a.ms - b.ms; }); p.push({ id: 'items', text: sky.quiet ? 'So call it a Recharge Week. Put the forecast down and spend it on the things and people that matter. Just be present.' : t2.map(function (it, k) { var same = k && dayOrd(it.ms) === dayOrd(t2[0].ms); return (k ? (same ? 'Also on the ' : 'Then on the ') : 'On the ') + dayOrd(it.ms) + ', ' + lc1(it.title) + '. ' + it.read; }).join(' ') });
   var nA = (si % 9) + 1, nB = ((si + 4) % 9) + 1;
   var rp = SIGN_RULER[si], rn = signNumber(si);
   p.push({ id: 'recharge', text: (r.rechargeRaw.length ? 'Your recharge days are ' + r.rechargeRaw.map(function (x) { return spokenRange(x, sky.win ? sky.start : null); }).join(' and ') + '. ' : '') + 'That’s the general version. Here’s the link to your numbers: ' + S.name + ' is ruled by ' + (rp === 'sun' || rp === 'moon' ? 'the ' : '') + PLANETS[rp].name + ', and ' + (rp === 'sun' || rp === 'moon' ? 'the ' : '') + PLANETS[rp].name + ' rules the number ' + rn + '.' + (CO_RULER[si] && CO_RULER[si] !== 'pluto' ? ' Its modern ruler, ' + PLANETS[CO_RULER[si]].name + ', rules the ' + (CO_RULER[si] === 'uranus' ? 4 : 7) + '.' : '') });
@@ -1771,7 +1771,7 @@ function buildWeekShort(weekOff) {
   var hookKey = lead ? (lead.type === 'station' ? (lead.rx ? 'station|' + lead.p + '|rx' : 'station|d') : lead.type) : '';
   var feel = lead ? feelSigns(lead) : [];
   var scenes = [{ t: 'hook' }];
-  var parts = [{ id: 'hook', text: 'Your week in the sky, ' + range + '. ' + (WEEK_HOOK[hookKey] || (lead ? lead.sky.title + '.' : 'A quieter week. Here’s what to know.')) }];
+  var parts = [{ id: 'hook', text: 'Your week in the sky, ' + range + '. ' + (WEEK_HOOK[hookKey] || (lead ? lead.sky.title + '.' : 'Slow news week in the heavens. Here’s what to know.')) }];
   var labels = ['Hook'];
   if (W.still && (!evs.length || evs.length < 2)) { parts.push({ id: 'still', text: 'Still running: ' + PLANETS[W.still.p].name + ' retrograde, since the ' + ord(new Date(W.still.ms).getDate()) + '. ' + evPlain(W.still) }); labels.push('Still running'); scenes.push({ t: 'ev', e: W.still, still: true }); }
   evs.forEach(function (e, k) { parts.push({ id: 'ev' + k, text: dayName(e.ms) + ' the ' + ord(new Date(e.ms).getDate()) + ': ' + e.sky.title + '. ' + evPlain(e) }); labels.push(dayName(e.ms)); scenes.push({ t: 'ev', e: e }); });
@@ -1791,8 +1791,8 @@ function postKit(mode, o, sky) {
     var evs = (o.still ? [o.still] : []).concat(o.events), heads = evs.map(evShort);
     var tagKey = o.lead ? (o.lead.type === 'station' ? 'station|' + o.lead.p + '|' + (o.lead.rx ? 'rx' : 'd') : o.lead.type) : '';
     var feelN = o.feel.map(function (s) { return SIGNS[s].name; });
-    yt.title = heads.slice(0, 2).join(' + ') + ': your week, ' + o.range.replace(' to ', '–') + ' #shorts';
-    if (yt.title.length > 100) yt.title = heads[0] + ': your week, ' + o.range.replace(' to ', '–') + ' #shorts';
+    yt.title = (heads.slice(0, 2).join(' + ') || 'Slow news week in the heavens') + ': your week, ' + o.range.replace(' to ', '–') + ' #shorts';
+    if (yt.title.length > 100) yt.title = (heads[0] || 'Slow news week in the heavens') + ': your week, ' + o.range.replace(' to ', '–') + ' #shorts';
     L = ['Your week in the sky, ' + o.range + '.', ''];
     evs.forEach(function (e) { L.push((e === o.still ? 'Still running (since ' + dShort(e.ms) + '): ' : dayName(e.ms) + ' ' + dShort(e.ms) + ': ') + e.sky.title + '. ' + evPlain(e)); });
     L.push('', 'Feeling it most: ' + feelN.join(', ') + '.', '', 'Comment your sign 👇', '', 'Want your own week, worked out from your exact birth chart? Duology is free to start:', APP_URL, '', disc, '', '#astrology #horoscope #shorts');
@@ -1858,8 +1858,8 @@ function postKit(mode, o, sky) {
   } else {
     var S = SIGNS[o.si], per = sky.win ? 'next ' + sky.span + ' (' + sky.label + ')' : sky.label, sn = S.name.toLowerCase();
     var mlab = new Date(sky.start).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }).toLowerCase();
-    yt.title = sky.win ? S.name + ': your next ' + sky.span + ', ' + sky.label + ' ' + S.glyph + ' #shorts' : S.name + ' ' + sky.label.split(' ')[0] + ' ' + sky.y + ' in under a minute ' + S.glyph + ' #shorts';
-    L = [S.name + ', here\u2019s your ' + per + ' in under a minute: your focus, key dates and recharge days.', '', 'Your own forecast, from your exact birth chart, free:', APP_URL, '', disc, '', '#' + sn + ' #horoscope #shorts'];
+    yt.title = sky.win && sky.quiet ? S.name + ': slow news week in the heavens, ' + sky.label + ' ' + S.glyph + ' #shorts' : sky.win ? S.name + ': your next ' + sky.span + ', ' + sky.label + ' ' + S.glyph + ' #shorts' : S.name + ' ' + sky.label.split(' ')[0] + ' ' + sky.y + ' in under a minute ' + S.glyph + ' #shorts';
+    L = [S.name + ', here\u2019s your ' + per + ' in under a minute: ' + (sky.quiet ? 'a slow news week in the heavens, so a Recharge Week.' : 'your focus, key dates and recharge days.'), '', 'Your own forecast, from your exact birth chart, free:', APP_URL, '', disc, '', '#' + sn + ' #horoscope #shorts'];
     yt.tags = [sn, sn + ' horoscope', sn + ' ' + mlab, 'horoscope ' + mlab].concat(sky.win ? (sky.days === 7 ? [sn + ' weekly horoscope', sn + ' horoscope this week', 'weekly horoscope', sn + ' next week'] : [sn + ' next ' + sky.span, sn + ' fortnight horoscope', 'fortnightly horoscope']) : []).concat(['astrology', 'zodiac', 'duology', 'shorts']);
     ig.caption = S.name + ' ' + S.glyph + ' your ' + per + ' in under a minute\n\nComment if this lands \uD83D\uDC47 Your own forecast from your exact birth chart \u2192 link in bio\n\n#' + sn + ' #horoscope #astrology #zodiac #duology';
   }
@@ -2421,6 +2421,8 @@ function buildLinkShort() {
     if (sh.quick) return scene916quick(i, sh, S);
     var r = sh.r, Sg = r.sign, Mon = S.win ? S.label : d(S.start, { month: 'long' }), hl = {}; r.top.forEach(function (t) { t.houses.forEach(function (h) { hl[h] = hl[h] || 1; }); }); hl[r.theme] = 2;
     if (i === 0) return '<div class="v v-tall' + ebCls(Sg) + '">' + ebHtml(Sg) + hookHtml(r.si) + '<div class="v-signglyph" style="font-size:' + (hookHtml(r.si) ? 300 : 420) + 'px">' + Sg.glyph + VS + '</div><div class="v-h1" style="font-size:150px;text-align:center">' + Sg.name + '</div><div class="a3 v-sub" style="font-size:64px;text-align:center">' + (S.win ? (S.days === 7 ? 'Your next week' : 'Your next ' + (S.days === 14 ? '2' : '4') + ' weeks') + '<br>' + S.label : Mon + ' in under a minute') + '</div><div class="a4" style="margin-top:80px">' + wordmark(90) + '</div></div>';
+    if (S.quiet && i === 1) return '<div class="v v-tall"><div class="a1 v-kicker">A Recharge Week</div><div class="a2 v-h1" style="text-align:center;font-size:92px">Slow news week<br>in the heavens</div><div class="a3 v-sub" style="font-size:54px;text-align:center;margin-top:50px">Time for the things and people that matter</div></div>';
+    if (S.quiet && i === 2) return '<div class="v v-tall"><div class="a1 v-kicker">Key dates</div><div class="a2 v-h1" style="text-align:center;font-size:100px">None this week</div><div class="a3 v-sub" style="font-size:60px;text-align:center;margin-top:50px">Just be present</div></div>';
     if (i === 1) return '<div class="v v-tall"><div class="a1 v-kicker">Your focus</div><div class="a2 v-h1" style="text-align:center;font-size:92px">Your ' + ord(r.theme) + ' house</div><div class="a3 v-sub" style="font-size:60px;text-align:center">' + HOUSE_SHORT[r.theme] + '</div><div class="a4" style="margin-top:60px">' + ringSVG(r.si, hl, 820) + '</div></div>';
     if (i === 2) return '<div class="v v-tall" style="justify-content:flex-start;padding-top:260px"><div class="a1 v-kicker">Key dates</div>' + (sh.t2 || r.top.slice(0, 2)).map(function (t, k) { return '<div class="a' + (k + 2) + ' v-ev v-ev-tall"><div class="v-evd"><span>' + d(t.ms, { month: 'short' }).toUpperCase() + '</span>' + new Date(t.ms).getDate() + '</div><div><b>' + esc(t.title) + '</b><div>' + esc(t.read) + '</div></div></div>'; }).join('') + '</div>';
     if (i === 3) {
@@ -2531,7 +2533,8 @@ function buildLinkShort() {
   function scene916quick(i, sh, S) {
     var r = sh.r, Sg = r.sign, b1 = sh.b1, b2 = sh.b2, rng = S.win ? S.label : d(S.start, { month: 'long' });
     if (i === 0) return '<div class="v v-tall q-hook' + ebCls(Sg) + '">' + ebHtml(Sg) + hookHtml(r.si) + '<div class="v-signglyph" style="font-size:' + (hookHtml(r.si) ? 200 : 300) + 'px">' + Sg.glyph + VS + '</div><div class="v-h1" style="font-size:120px;text-align:center">' + Sg.name + '</div>' +
-      (b1 ? '<div class="q-date"><span>' + d(b1.ms, { month: 'short' }).toUpperCase() + '</span>' + new Date(b1.ms).getDate() + '</div><div class="v-h1 q-title">' + esc(sh.t1) + '</div>' : '') + '<div class="v-sub" style="font-size:44px">' + rng + '</div>' + (TT.on ? '<div class="v-sub" style="font-size:50px;color:var(--v-accent);font-weight:700;text-align:center">Here\u2019s what it means for you</div>' : '') + '</div>';
+      (b1 ? '<div class="q-date"><span>' + d(b1.ms, { month: 'short' }).toUpperCase() + '</span>' + new Date(b1.ms).getDate() + '</div><div class="v-h1 q-title">' + esc(sh.t1) + '</div>' : (S.quiet ? '<div class="v-h1 q-title" style="font-size:84px;text-align:center">Slow news week<br>in the heavens</div>' : '')) + '<div class="v-sub" style="font-size:44px">' + rng + '</div>' + (TT.on ? '<div class="v-sub" style="font-size:50px;color:var(--v-accent);font-weight:700;text-align:center">Here\u2019s what it means for you</div>' : '') + '</div>';
+    if (S.quiet && i === 1) return '<div class="v v-tall' + (TT.on ? ebCls(Sg) : '') + '">' + (TT.on ? ebHtml(Sg) : '') + '<div class="a1 v-kicker">A Recharge Week</div><div class="a2 v-h1" style="font-size:84px;text-align:center">Slow news week<br>in the heavens</div><div class="a3 v-sub" style="font-size:50px;text-align:center;margin-top:40px">Spend it on the things and people that matter.<br>Just be present.</div></div>';
     if (i === 1) return '<div class="v v-tall' + (TT.on ? ebCls(Sg) : '') + '">' + (TT.on ? ebHtml(Sg) : '') + '<div class="a1 v-kicker">What it means for ' + Sg.name + '</div>' + (b1 ? '<div class="a2 v-ev v-ev-tall"><div class="v-evd"><span>' + d(b1.ms, { month: 'short' }).toUpperCase() + '</span>' + new Date(b1.ms).getDate() + '</div><div><b>' + esc(sh.t1) + '</b><div>' + esc(b1.read) + '</div></div></div>' : '') +
       (b2 ? '<div class="a3 q-also"><b>Also</b> ' + d(b2.ms, { day: 'numeric', month: 'short' }) + ' · ' + esc(b2.title) + '</div>' : '') + '</div>';
     if (i === 2) { var P = PLANETS[sh.rp];
