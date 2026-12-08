@@ -1525,11 +1525,28 @@ function buildScript(sky, depthKey, order) {
 var NUM_RULE = [[1, 'sun', [4]], [2, 'moon', [3]], [3, 'jupiter', [8, 11]], [4, 'uranus', [10]], [5, 'mercury', [2, 5]], [6, 'venus', [1, 6]], [7, 'neptune', [11]], [8, 'saturn', [9, 10]], [9, 'mars', [0, 7]], [11, 'moon', [3]], [22, 'uranus', [10]], [33, 'venus', [1, 6]]];
 function signNumber(si) { var pl = SIGN_RULER[si]; for (var k = 0; k < 9; k++) if (NUM_RULE[k][1] === pl) return NUM_RULE[k][0]; return 1; }
 // ---- TikTok mode globals (synced from the saved settings) ----
+// ===== CODE-WORD GIVEAWAY (edit here; words must match /promo-admin on the Worker) =====
+// Order = Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, Pisces
+var GIVE = { on: true, url: 'scvd.app/duology/free', say: 'S C V D dot app slash duology slash free',
+  from: new Date(2026, 11, 14).getTime(),   // weeks starting on/after this date
+  to: new Date(2027, 0, 4).getTime(),       // ...and before this date
+  split: new Date(2026, 11, 21).getTime(),  // weeks starting before this use set 1, on/after use set 2
+  sets: [
+    ['Coffee Bean', 'Signature', 'Werewolf', 'Underwear', 'Searchlight', 'Apple Pie', 'Helicopter', 'Scientific', 'Trampoline', 'Firmament', 'Lantern', 'Oyster'],
+    ['Marmalade', 'Lighthouse', 'Cobweb', 'Gumboot', 'Telescope', 'Kettle', 'Compass', 'Bonfire', 'Velvet', 'Tractor', 'Saxophone', 'Peppermint']
+  ] };
+function giveWord(sky, si) {
+  if (!GIVE.on || !sky || !sky.win || sky.start < GIVE.from || sky.start >= GIVE.to) return null;
+  var w = GIVE.sets[sky.start < GIVE.split ? 0 : 1][si];
+  return w ? { w: w, url: GIVE.url, say: GIVE.say } : null;
+}
 var TT = { on: false, url: 'scvd.app/duology', say: 'Find it at S C V D dot app slash duology.' };
 function buildShort(sky, si, quick) {
   var o = buildShort0(sky, si, quick);
   if (TT.on && quick && o.parts[0] && o.parts[0].id === 'qhook' && !/what it means/i.test(o.parts[0].text)) o.parts[0].text += ' Here\u2019s what it means for you.';
   if (TT.on) o.parts.forEach(function (x) { x.text = x.text.replace(/Link in bio\.|The link\u2019s in the bio\./, TT.say); });
+  var gv = giveWord(sky, si);
+  if (gv && o.parts.length) { var lp = o.parts[o.parts.length - 1]; lp.text += ' And there\u2019s a free month of Duology Pro on offer this week. Your code word is ' + gv.w + '. ' + gv.w + '. Type it in at ' + gv.say + '.'; }
   return o;
 }
 function buildShort0(sky, si, quick) {
@@ -1859,9 +1876,9 @@ function postKit(mode, o, sky) {
     var S = SIGNS[o.si], per = sky.win ? 'next ' + sky.span + ' (' + sky.label + ')' : sky.label, sn = S.name.toLowerCase();
     var mlab = new Date(sky.start).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }).toLowerCase();
     yt.title = sky.win && sky.quiet ? S.name + ': slow news week in the heavens, ' + sky.label + ' ' + S.glyph + ' #shorts' : sky.win ? S.name + ': your next ' + sky.span + ', ' + sky.label + ' ' + S.glyph + ' #shorts' : S.name + ' ' + sky.label.split(' ')[0] + ' ' + sky.y + ' in under a minute ' + S.glyph + ' #shorts';
-    L = [S.name + ', here\u2019s your ' + per + ' in under a minute: ' + (sky.quiet ? 'a slow news week in the heavens, so a Recharge Week.' : 'your focus, key dates and recharge days.'), '', 'Your own forecast, from your exact birth chart, free:', APP_URL, '', disc, '', '#' + sn + ' #horoscope #shorts'];
+    L = [S.name + ', here\u2019s your ' + per + ' in under a minute: ' + (sky.quiet ? 'a slow news week in the heavens, so a Recharge Week.' : 'your focus, key dates and recharge days.'), '', 'Your own forecast, from your exact birth chart, free:', APP_URL, ''].concat(giveWord(sky, o.si) ? ['FREE MONTH OF DUOLOGY PRO: catch the code word in the video, then type it in at https://' + GIVE.url, ''] : []).concat([disc, '', '#' + sn + ' #horoscope #shorts']);
     yt.tags = [sn, sn + ' horoscope', sn + ' ' + mlab, 'horoscope ' + mlab].concat(sky.win ? (sky.days === 7 ? [sn + ' weekly horoscope', sn + ' horoscope this week', 'weekly horoscope', sn + ' next week'] : [sn + ' next ' + sky.span, sn + ' fortnight horoscope', 'fortnightly horoscope']) : []).concat(['astrology', 'zodiac', 'duology', 'shorts']);
-    ig.caption = S.name + ' ' + S.glyph + ' your ' + per + ' in under a minute\n\nComment if this lands \uD83D\uDC47 Your own forecast from your exact birth chart \u2192 link in bio\n\n#' + sn + ' #horoscope #astrology #zodiac #duology';
+    ig.caption = S.name + ' ' + S.glyph + ' your ' + per + ' in under a minute\n\nComment if this lands \uD83D\uDC47 Your own forecast from your exact birth chart \u2192 link in bio' + (giveWord(sky, o.si) ? '\n\nFree month of Duology Pro \uD83C\uDF81 Catch the code word in the video and type it in at ' + GIVE.url : '') + '\n\n#' + sn + ' #horoscope #astrology #zodiac #duology';
   }
   yt.desc = L.join('\n');
   var seen = {}; yt.tags = yt.tags.filter(function (t) { t = t.toLowerCase(); if (seen[t]) return false; seen[t] = 1; return true; });
@@ -2437,7 +2454,7 @@ function buildLinkShort() {
       '<div class="a2 h-grid">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<span class="' + (n === nA ? 'on a' : n === nB ? 'on b' : '') + '">' + n + '</span>'; }).join('') + '</div>' +
       '<div class="a3 h-vs"><div><span class="g">' + Sg.glyph + VS + '</span><b class="cy">' + nA + '</b><em>' + NUM_SHORT[nA] + '</em></div><span class="ne">\u2260</span><div><span class="g">' + Sg.glyph + VS + '</span><b class="cb">' + nB + '</b><em>' + NUM_SHORT[nB] + '</em></div></div>' +
       '<div class="a3 ru-cap" style="font-size:38px;margin-top:-4px">Same sign, different Life Path number</div>' +
-      '<div class="a4 m-cta"><b>Don’t wait till next weekend</b>Open Duology and see where the sky is today</div><div class="a5" style="margin-top:' + (TT.on ? 8 : 20) + 'px">' + wordmark(TT.on ? 76 : 120) + '</div><div class="a6 v-url" style="font-size:' + (TT.on ? 64 : 44) + 'px">' + (TT.on ? TT.url : 'Link in bio') + '</div></div>';
+      (function () { var gv = giveWord(S, r.si); return gv ? '<div class="a4 m-cta"><b>Free month of Pro</b>Code word: <span style="color:#FFD25E;font-weight:800">' + esc(gv.w.toUpperCase()) + '</span><br>' + esc(gv.url) : '<div class="a4 m-cta"><b>Don’t wait till next weekend</b>Open Duology and see where the sky is today'; })() + '<div class="a5" style="margin-top:' + (TT.on ? 8 : 20) + 'px">' + wordmark(TT.on ? 76 : 120) + '</div><div class="a6 v-url" style="font-size:' + (TT.on ? 64 : 44) + 'px">' + (TT.on ? TT.url : (giveWord(S, r.si) ? 'scvd.app/duology' : 'Link in bio')) + '</div></div>';
   }
 
   function C(cls, t) { return '<span class="' + cls + '">' + t + '</span>'; }
