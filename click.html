@@ -882,7 +882,7 @@ function drawCard(g, W, H, r) {
   var fy = H - bottom * u;
   g.font = '600 ' + 54 * u + 'px Fraunces,Georgia,serif'; g.fillStyle = '#EEEAF2'; g.fillText('Du', x, fy); var dw = g.measureText('Du').width;
   g.font = 'italic 500 ' + 54 * u + 'px Fraunces,Georgia,serif'; g.fillStyle = '#A9B6FF'; g.fillText('ology', x + dw, fy);
-  g.font = '400 ' + 26 * u + 'px "Instrument Sans",system-ui,sans-serif'; g.fillStyle = '#B3ADBF'; g.fillText('Do you two click? scvd.app/duology', x, fy + 38 * u);
+  g.font = '400 ' + 26 * u + 'px "Instrument Sans",system-ui,sans-serif'; g.fillStyle = '#B3ADBF'; g.fillText('Do you two click? scvd.app/click', x, fy + 38 * u);
   g.textAlign = 'right'; g.fillText('For reflection and fun', W - 90 * u, fy + 38 * u); g.textAlign = 'left';
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -943,7 +943,7 @@ $('#main').addEventListener('click', function (e) {
     track('pshare');
     cardBlob(function (blob) {
       var name = 'click-check-' + st.res.a.name.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-' + st.res.b.name.toLowerCase().replace(/[^a-z0-9]+/g, '') + '.png', file = new File([blob], name, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'Click check', text: 'Do we click? scvd.app/duology' }).catch(function () {});
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'Click check', text: 'Do we click? https://scvd.app/click?ref=card' }).catch(function () {});
       else { var u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
     });
   }
