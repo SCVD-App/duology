@@ -1544,8 +1544,8 @@ var TT = { on: false, url: 'scvd.app/duology', say: 'Find it at S C V D dot app 
 function buildShort(sky, si, quick) {
   var o = buildShort0(sky, si, quick);
   if (TT.on && quick && o.parts[0] && o.parts[0].id === 'qhook' && !/what it means/i.test(o.parts[0].text)) o.parts[0].text += ' Here\u2019s what it means for you.';
-  if (TT.on) o.parts.forEach(function (x) { x.text = x.text.replace(/Link in bio\.|The link\u2019s in the bio\./, TT.say); });
   var gv = giveWord(sky, si);
+  if (TT.on) o.parts.forEach(function (x) { x.text = x.text.replace(/Link in bio\.|The link\u2019s in the bio\./, gv ? '' : TT.say).replace(/\s{2,}/g, ' ').trim(); });
   if (gv && o.parts.length) { var lp = o.parts[o.parts.length - 1]; lp.text += ' And there\u2019s a free month of Duology Pro on offer this week. Your code word is ' + gv.w + '. ' + gv.w + '. Type it in at ' + gv.say + '.'; }
   return o;
 }
@@ -2454,7 +2454,7 @@ function buildLinkShort() {
       '<div class="a2 h-grid">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<span class="' + (n === nA ? 'on a' : n === nB ? 'on b' : '') + '">' + n + '</span>'; }).join('') + '</div>' +
       '<div class="a3 h-vs"><div><span class="g">' + Sg.glyph + VS + '</span><b class="cy">' + nA + '</b><em>' + NUM_SHORT[nA] + '</em></div><span class="ne">\u2260</span><div><span class="g">' + Sg.glyph + VS + '</span><b class="cb">' + nB + '</b><em>' + NUM_SHORT[nB] + '</em></div></div>' +
       '<div class="a3 ru-cap" style="font-size:38px;margin-top:-4px">Same sign, different Life Path number</div>' +
-      (function () { var gv = giveWord(S, r.si); return gv ? '<div class="a4 m-cta"><b>Free month of Pro</b>Code word: <span style="color:#FFD25E;font-weight:800">' + esc(gv.w.toUpperCase()) + '</span>' : '<div class="a4 m-cta"><b>Don’t wait till next weekend</b>Open Duology and see where the sky is today'; })() + '<div class="a5" style="margin-top:' + (TT.on ? 8 : 20) + 'px">' + wordmark(TT.on ? 76 : 120) + '</div><div class="a6 v-url" style="font-size:' + (TT.on ? 64 : (giveWord(S, r.si) ? 72 : 44)) + 'px">' + (TT.on ? TT.url : (giveWord(S, r.si) ? giveWord(S, r.si).url : 'Link in bio')) + '</div></div>';
+      (function () { var gv = giveWord(S, r.si); return gv ? '<div class="a4 m-cta"><b>Free month of Pro</b>Code word: <span style="color:#FFD25E;font-weight:800">' + esc(gv.w.toUpperCase()) + '</span>' : '<div class="a4 m-cta"><b>Don’t wait till next weekend</b>Open Duology and see where the sky is today'; })() + '<div class="a5" style="margin-top:' + (TT.on ? 8 : 20) + 'px">' + wordmark(TT.on ? 76 : 120) + '</div><div class="a6 v-url" style="font-size:' + (TT.on ? 64 : (giveWord(S, r.si) ? 72 : 44)) + 'px">' + (giveWord(S, r.si) ? giveWord(S, r.si).url : (TT.on ? TT.url : 'Link in bio')) + '</div></div>';
   }
 
   function C(cls, t) { return '<span class="' + cls + '">' + t + '</span>'; }
