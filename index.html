@@ -3025,6 +3025,19 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     if (!t) t = 'This ' + (r.mine || r.sun) + ' is having a {n} day today.';
     return t.replace(/\{n\}/g, r.pd);
   }
+  var DS_PUNCH_FB = {
+    cozy: { mum: 'So grab a blanket and bring lots of snacks. It\u2019s a movie day.', hot: 'So grab the snacks and bugger off to the couch. Movie day, no notes.' },
+    chill: { mum: 'So go easy. Nothing needs forcing today.', hot: 'So relax, nothing\u2019s on fire. Enjoy it, it won\u2019t last.' },
+    warm: { mum: 'So say yes to the invite. It\u2019s a good one.', hot: 'So be insufferably cheerful. The universe signed off on it.' },
+    fierce: { mum: 'So strap yourself in, because this ride is about to get bumpy.', hot: 'So strap in, buttercup. This ride is about to get bumpy.' }
+  };
+  // the follow-through that matches the mood of the day; varies by date so it isn't the same every time
+  function dsPunch(r, layer) {
+    var tone = store.settings.tone === 'hot' ? 'hot' : 'mum', arr = null, t = new Date(), doy = Math.floor((t - new Date(t.getFullYear(), 0, 0)) / 86400000);
+    try { arr = DS.data.punch[layer][tone]; } catch (e) {}
+    if (arr && arr.length) return arr[(doy + r.pd) % arr.length];
+    return DS_PUNCH_FB[layer][tone];
+  }
   function dsRand(seed) { var x = seed >>> 0 || 1; return function () { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
   function dsWrap(ctx, text, maxW) {
     var words = text.split(' '), lines = [], cur = '';
@@ -3032,7 +3045,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     if (cur) lines.push(cur); return lines;
   }
   function dsDraw(cv, r, layer) {
-    var W = 1080, H = 1350, ctx = cv.getContext('2d'), st = DS_STYLE[layer], cx = 540, cy = 560, rnd = dsRand(r.pd * 7919 + new Date().getDate() * 131 + DS_LAYERS.indexOf(layer));
+    var W = 1080, H = 1350, ctx = cv.getContext('2d'), st = DS_STYLE[layer], cx = 540, cy = 500, rnd = dsRand(r.pd * 7919 + new Date().getDate() * 131 + DS_LAYERS.indexOf(layer));
     var SERIF = 'Fraunces, Georgia, "Times New Roman", serif', SANS = '"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif', SYM = '"Noto Sans Symbols", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif';
     cv.width = W; cv.height = H; ctx.clearRect(0, 0, W, H);
     var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, st.bg[0]); g.addColorStop(0.5, st.bg[1]); g.addColorStop(1, st.bg[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -3082,7 +3095,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     ctx.font = '700 26px ' + SANS; ctx.fillStyle = layer === 'warm' ? '#6b1d52' : st.ink; ctx.globalAlpha = 0.85; ctx.fillText(r.mine.toUpperCase().split('').join(String.fromCharCode(8202)) + '  ·  ' + DS_NAME[layer].toUpperCase() + ' DAY', cx, 156); ctx.globalAlpha = 1;
     // glyph
     var glyphCh = SIGNS.filter(function (x) { return x.name === r.mine; })[0].glyph + '\uFE0E';
-    ctx.font = '400 400px ' + SYM; ctx.textBaseline = 'middle';
+    ctx.font = '400 370px ' + SYM; ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(' + st.glow + ',.85)'; ctx.shadowBlur = layer === 'fierce' ? 70 : layer === 'warm' ? 40 : layer === 'cozy' ? 50 : 18;
     ctx.fillStyle = layer === 'fierce' ? '#fff0c4' : st.ink; ctx.fillText(glyphCh, cx, cy + 10); ctx.shadowBlur = 0; ctx.textBaseline = 'alphabetic';
     // number badges
@@ -3096,15 +3109,31 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       ctx.fillStyle = layer === 'warm' ? '#8c2c6a' : st.ink; ctx.font = '600 ' + Math.round(rad * 1.05) + 'px ' + SERIF; ctx.fillText(String(n), x, y + 4);
       ctx.textBaseline = 'alphabetic'; ctx.fillStyle = layer === 'warm' ? '#6b1d52' : st.ink; ctx.globalAlpha = 0.9; ctx.font = '700 ' + (hero ? 26 : 22) + 'px ' + SANS; ctx.fillText(label.toUpperCase(), x, y + rad + 34); ctx.restore();
     }
-    badge(170, 330, 62, r.lp, 'Life Path', false); badge(910, 330, 62, r.py, 'Year', false);
-    badge(150, 760, 62, r.pm, 'Month', false); badge(900, 740, 92, r.pd, 'Today', true);
-    // the line
-    var line = dsLine(r, layer); ctx.fillStyle = st.ink; ctx.textAlign = 'center';
-    var fs = 62; ctx.font = (layer === 'fierce' ? '600 italic ' : '500 italic ') + fs + 'px ' + SERIF;
-    var lines = dsWrap(ctx, line, 880); if (lines.length > 4) { fs = 54; ctx.font = (layer === 'fierce' ? '600 italic ' : '500 italic ') + fs + 'px ' + SERIF; lines = dsWrap(ctx, line, 900); }
-    var y0 = 1075 - (lines.length - 1) * fs * 0.62;
+    badge(170, 290, 62, r.lp, 'Life Path', false); badge(910, 290, 62, r.py, 'Year', false);
+    badge(150, 690, 62, r.pm, 'Month', false); badge(900, 680, 92, r.pd, 'Today', true);
+    // the line, the punchline (matches the mood) and what the day number means
+    var headT = dsLine(r, layer), punchT = dsPunch(r, layer), themeT = DAY_THEME[r.pd] || '', top = 850, bot = 1185, plan = null;
+    var sets = [[56, 50, 28], [50, 45, 26], [45, 41, 24], [40, 37, 22]], si2, hs = (layer === 'fierce' ? '600 italic ' : '500 italic ');
+    for (si2 = 0; si2 < sets.length; si2++) {
+      var fh = sets[si2][0], fp = sets[si2][1], ft = sets[si2][2];
+      ctx.font = hs + fh + 'px ' + SERIF; var hl = dsWrap(ctx, headT, 900);
+      ctx.font = hs + fp + 'px ' + SERIF; var pl = dsWrap(ctx, punchT, 900);
+      ctx.font = '500 ' + ft + 'px ' + SANS; var tl = dsWrap(ctx, themeT, 860);
+      var hgt = hl.length * fh * 1.2 + 22 + pl.length * fp * 1.2 + 26 + tl.length * ft * 1.35;
+      plan = { fh: fh, fp: fp, ft: ft, hl: hl, pl: pl, tl: tl, h: hgt };
+      if (hgt <= bot - top) break;
+    }
+    var T = top + Math.max(0, ((bot - top) - plan.h) / 2), yy; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = hs + plan.fh + 'px ' + SERIF; ctx.fillStyle = st.ink; yy = T + plan.fh * 0.9;
     if (layer === 'fierce') { ctx.shadowColor = 'rgba(255,150,30,.7)'; ctx.shadowBlur = 22; }
-    lines.forEach(function (ln, j) { ctx.fillText(ln, cx, y0 + j * fs * 1.22); }); ctx.shadowBlur = 0;
+    plan.hl.forEach(function (ln) { ctx.fillText(ln, cx, yy); yy += plan.fh * 1.2; }); ctx.shadowBlur = 0;
+    yy = T + plan.hl.length * plan.fh * 1.2 + 22 + plan.fp * 0.9;
+    ctx.font = '600 italic ' + plan.fp + 'px ' + SERIF; ctx.fillStyle = st.soft;
+    if (layer === 'fierce') { ctx.shadowColor = 'rgba(255,150,30,.6)'; ctx.shadowBlur = 18; }
+    plan.pl.forEach(function (ln) { ctx.fillText(ln, cx, yy); yy += plan.fp * 1.2; }); ctx.shadowBlur = 0;
+    yy = T + plan.hl.length * plan.fh * 1.2 + 22 + plan.pl.length * plan.fp * 1.2 + 26 + plan.ft * 0.95;
+    ctx.font = '500 ' + plan.ft + 'px ' + SANS; ctx.fillStyle = st.ink; ctx.globalAlpha = 0.82;
+    plan.tl.forEach(function (ln) { ctx.fillText(ln, cx, yy); yy += plan.ft * 1.35; }); ctx.globalAlpha = 1;
     // footer
     ctx.fillStyle = st.soft; ctx.font = '700 32px ' + SERIF; ctx.fillText('Duology', cx, 1250);
     ctx.fillStyle = st.ink; ctx.globalAlpha = 0.75; ctx.font = '500 24px ' + SANS; ctx.fillText('Your stars and numbers, in plain English  ·  scvd.app/duology', cx, 1290); ctx.globalAlpha = 1;
@@ -3135,7 +3164,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     dsBlob(function (b, r) {
       if (!b) { toast('Couldn’t make the picture. Try Save picture.'); return; }
       var f; try { f = new File([b], 'duology-my-day.png', { type: 'image/png' }); } catch (e) { f = null; }
-      var url = 'https://scvd.app/duology?ref=day', text = dsLine(r, dsLayerNow(r));
+      var url = 'https://scvd.app/duology?ref=day', text = dsLine(r, dsLayerNow(r)) + ' ' + dsPunch(r, dsLayerNow(r));
       if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) { navigator.share({ files: [f], title: 'My day on Duology', text: text + ' ' + url }).catch(function () {}); }
       else if (navigator.share) { navigator.share({ title: 'My day on Duology', text: text, url: url }).catch(function () {}); }
       else { dsSave(); }

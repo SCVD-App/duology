@@ -1,0 +1,252 @@
+{
+ "layers": [
+  "cozy",
+  "chill",
+  "warm",
+  "fierce"
+ ],
+ "lines": {
+  "Aries": {
+   "mum": [
+    "This Aries is taking it slow on a {n} day. Soft start.",
+    "Easy {n} day for this Aries. Nothing to prove.",
+    "Bright-eyed Aries on a {n} day, and ready to have a go!",
+    "Look out world: this Aries is having a {n} day today!"
+   ],
+   "hot": [
+    "This Aries is wrapped in a blanket on a {n} day. Don't rush me.",
+    "Calm {n} day. This Aries can't be bothered, and that's fine.",
+    "This Aries is having a bloody good {n} day. Keep up.",
+    "Move over. This Aries is taking names on a {n} day."
+   ]
+  },
+  "Taurus": {
+   "mum": [
+    "This Taurus is staying cosy on a {n} day. Tea and a couch.",
+    "Steady {n} day for this Taurus. Nothing wrong with that.",
+    "Happy Taurus on a {n} day, enjoying all the good things.",
+    "Look out world: this Taurus is immovable on a {n} day!"
+   ],
+   "hot": [
+    "This Taurus is horizontal on a {n} day. Do not disturb.",
+    "Slow {n} day. This Taurus is exactly where they want to be.",
+    "This Taurus is having a lovely {n} day. Jealous?",
+    "This Taurus is on a {n} day and nobody's shifting me."
+   ]
+  },
+  "Gemini": {
+   "mum": [
+    "Quiet {n} day for this Gemini. Even my chatter is soft.",
+    "Easygoing {n} day for this Gemini. Going with the flow.",
+    "Sparkly Gemini on a {n} day and full of chat!",
+    "Look out world: this Gemini is flying on a {n} day!"
+   ],
+   "hot": [
+    "This Gemini is on mute on a {n} day. Miracles happen.",
+    "Chilled {n} day. This Gemini only half-listening, as usual.",
+    "This Gemini is on a {n} day and talking a mile a minute.",
+    "This Gemini has a {n} day and a lot to say. Brace yourself."
+   ]
+  },
+  "Cancer": {
+   "mum": [
+    "This Cancer is at home with a {n} day. Soft and safe.",
+    "Gentle {n} day for this Cancer. Looking after myself.",
+    "Warm-hearted Cancer on a {n} day, looking after everyone!",
+    "Look out world: this Cancer is protective on a {n} day!"
+   ],
+   "hot": [
+    "This Cancer is hiding in the shell on a {n} day. Leave a message.",
+    "Quiet {n} day. This Cancer is fine, thanks for asking.",
+    "This Cancer is on a {n} day and mothering the lot of you.",
+    "This Cancer is on a {n} day. Touch my people and see what happens."
+   ]
+  },
+  "Leo": {
+   "mum": [
+    "This Leo is dimming the lights on a {n} day. Even lions nap.",
+    "Relaxed {n} day for this Leo. Quietly confident.",
+    "Sunny Leo on a {n} day, feeling good and glad to be seen!",
+    "Look out world... this Leo is having a {n} day today!"
+   ],
+   "hot": [
+    "This Leo is off stage on a {n} day. Don't ask for an encore.",
+    "Cool {n} day. This Leo doesn't need the spotlight. Today.",
+    "This Leo is glowing on a {n} day. You're welcome.",
+    "This Leo is on a {n} day and the whole room knows it."
+   ]
+  },
+  "Virgo": {
+   "mum": [
+    "Soft {n} day for this Virgo. Even the to-do list can wait.",
+    "Tidy, easy {n} day for this Virgo. All in order.",
+    "Bright Virgo on a {n} day, getting lovely little things done!",
+    "Look out world: this Virgo is on a mission on a {n} day!"
+   ],
+   "hot": [
+    "This Virgo is ignoring the list on a {n} day. Don't tell anyone.",
+    "Low-key {n} day. This Virgo has it handled. Obviously.",
+    "This Virgo has ticked off the lot on a {n} day. Next?",
+    "This Virgo is on a {n} day and has noticed every mistake you've made."
+   ]
+  },
+  "Libra": {
+   "mum": [
+    "Gentle {n} day for this Libra. Peace and quiet, please.",
+    "Balanced {n} day for this Libra. Nothing tipping either way.",
+    "Charming Libra on a {n} day, spreading the good vibes!",
+    "Look out world: this Libra is deciding things on a {n} day!"
+   ],
+   "hot": [
+    "This Libra is avoiding all decisions on a {n} day. Pick for me.",
+    "Smooth {n} day. This Libra is cool, charming and doing nothing.",
+    "This Libra is on a {n} day and, yes, looking this good.",
+    "This Libra has made up their mind on a {n} day. Wow. Take cover."
+   ]
+  },
+  "Scorpio": {
+   "mum": [
+    "Private {n} day for this Scorpio. Curtains drawn.",
+    "Still waters for this Scorpio on a {n} day.",
+    "Warm and magnetic Scorpio on a {n} day. Drawing people in.",
+    "Look out world: this Scorpio is all in on a {n} day!"
+   ],
+   "hot": [
+    "This Scorpio is lurking on a {n} day. Don't ask.",
+    "Quiet {n} day. This Scorpio sees everything and says nothing.",
+    "This Scorpio is on a {n} day and weirdly charming. Suspicious.",
+    "This Scorpio is on a {n} day and not here to be liked."
+   ]
+  },
+  "Sagittarius": {
+   "mum": [
+    "Slow {n} day for this Sagittarius. Even explorers rest.",
+    "Easy {n} day for this Sagittarius. Wandering, no map.",
+    "Cheerful Sagittarius on a {n} day, up for an adventure!",
+    "Look out world: this Sagittarius is fired up on a {n} day!"
+   ],
+   "hot": [
+    "This Sagittarius is grounded on a {n} day. Passport hidden.",
+    "Mellow {n} day. This Sagittarius is thinking about leaving. Again.",
+    "This Sagittarius is on a {n} day and has already booked something.",
+    "This Sagittarius is on a {n} day and speaking truth. Sorry in advance."
+   ]
+  },
+  "Capricorn": {
+   "mum": [
+    "Quiet {n} day for this Capricorn. Rest is also progress.",
+    "Steady {n} day for this Capricorn. One thing at a time.",
+    "Cheerful Capricorn on a {n} day, enjoying the progress!",
+    "Look out world: this Capricorn is climbing on a {n} day!"
+   ],
+   "hot": [
+    "This Capricorn is off the clock on a {n} day. Shocking.",
+    "Dry {n} day. This Capricorn is mildly pleased, which is a lot.",
+    "This Capricorn is on a {n} day and, frankly, smashing it.",
+    "This Capricorn is on a {n} day and coming for the top spot."
+   ]
+  },
+  "Aquarius": {
+   "mum": [
+    "Soft {n} day for this Aquarius. Daydreaming allowed.",
+    "Easy {n} day for this Aquarius. Doing my own thing.",
+    "Bright Aquarius on a {n} day, full of good ideas!",
+    "Look out world: this Aquarius is shaking things up on a {n} day!"
+   ],
+   "hot": [
+    "This Aquarius is in their own head on a {n} day. Leave a message.",
+    "Cool {n} day. This Aquarius is quietly weird and proud.",
+    "This Aquarius is on a {n} day and has a theory. Several.",
+    "This Aquarius is on a {n} day and the rules are optional."
+   ]
+  },
+  "Pisces": {
+   "mum": [
+    "Dreamy {n} day for this Pisces. Floating and fine.",
+    "Easy {n} day for this Pisces. Going with the current.",
+    "Glowing Pisces on a {n} day, full of heart and ideas!",
+    "Look out world: this Pisces is making waves on a {n} day!"
+   ],
+   "hot": [
+    "This Pisces is in another dimension on a {n} day. Back later.",
+    "Soft {n} day. This Pisces feels everything and is okay about it.",
+    "This Pisces is on a {n} day and inexplicably lovely.",
+    "This Pisces is on a {n} day and the tide is turning. Hold on."
+   ]
+  }
+ },
+ "punch": {
+  "cozy": {
+   "mum": [
+    "So grab a blanket and bring lots of snacks. It's a movie day.",
+    "So go gently: tea, couch, and no apologies.",
+    "So slow right down and let the day come to you.",
+    "So switch off, soften up and save your energy for tomorrow.",
+    "So pull the curtains, light a candle and call it self-care.",
+    "So stay in your orbit today. Nothing needs you urgently."
+   ],
+   "hot": [
+    "So grab the snacks and bugger off to the couch. Movie day, no notes.",
+    "So cancel the plans. The couch has already called dibs on you.",
+    "So it's pyjamas, snacks and zero small talk. Don't argue.",
+    "So put the phone on silent and the world on hold.",
+    "So do the bare minimum, beautifully.",
+    "So nobody gets your energy today. Not even you."
+   ]
+  },
+  "chill": {
+   "mum": [
+    "So go easy. Nothing needs forcing today.",
+    "So sit back and enjoy the ride. It's a smooth one.",
+    "So no rush and no drama, just a good steady day.",
+    "So take it one calm thing at a time.",
+    "So keep it simple and let things come to you.",
+    "So coast along. You've earned an easy one."
+   ],
+   "hot": [
+    "So relax, nothing's on fire. Enjoy it, it won't last.",
+    "So low effort, high vibes. Don't overthink it.",
+    "So cruise control is on. Don't touch anything.",
+    "So keep it cool and let everyone else flap about.",
+    "So not a care in the world, and nobody can make you have one.",
+    "So if it isn't fun or easy, it can wait."
+   ]
+  },
+  "warm": {
+   "mum": [
+    "So say yes to the invite. It's a good one.",
+    "So smile first and the day will smile back.",
+    "So find your people and soak it all up: good things are coming.",
+    "So spread a little cheer. It comes straight back to you.",
+    "So make the call, send the message, and share the good mood.",
+    "So make the most of it: this one's a keeper."
+   ],
+   "hot": [
+    "So be insufferably cheerful. The universe signed off on it.",
+    "So good vibes are incoming. Try not to ruin them.",
+    "So say yes to everything fun and no to anyone boring.",
+    "So smile like you know something they don't.",
+    "So go and be delightful. It's honestly unfair.",
+    "So the stars are on your side. Don't waste it."
+   ]
+  },
+  "fierce": {
+   "mum": [
+    "So strap yourself in, because this ride is about to get bumpy.",
+    "So stand tall and go first. Today you're hard to ignore.",
+    "So hold on tight. Nothing is stopping you today.",
+    "So bring your best. The day is ready for you.",
+    "So back yourself and start the thing you've been putting off.",
+    "So make it count: today's energy is all yours."
+   ],
+   "hot": [
+    "So strap in, buttercup. This ride is about to get bumpy.",
+    "So bring a helmet. Somebody's about to get told.",
+    "So hold onto something, because it's about to get wild.",
+    "So go and take names. Then take the credit.",
+    "So don't ask permission. Just do the thing.",
+    "So the sky's given you a cape. Behave, or don't."
+   ]
+  }
+ }
+}
