@@ -2775,11 +2775,14 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
   }
   function pushStartup() {
     var c = store.settings.notify; if (!c || !c.on || !pushSupported()) return;
-    if (Notification.permission !== 'granted') { pushSet({ on: false }); return; }
+    // The switch is the person's choice: it stays on until they switch it off. If the phone has withdrawn permission
+    // we leave it on and show a "fix it" note in Settings (see pushSection) instead of quietly flipping it off.
+    if (Notification.permission !== 'granted') return;
     pushWrite(true).catch(function () {});
     var k = 'duology.pushSync', day = dayKey();
     try { if (localStorage.getItem(k) === day) return; localStorage.setItem(k, day); } catch (e) {}
-    pushGetSub(true).then(pushSend).catch(function () {});
+    // re-register with the server once a day (a phone can swap its push address without telling us); retry on the next open if it fails
+    pushGetSub(true).then(pushSend).catch(function () { try { localStorage.removeItem(k); } catch (e) {} });
   }
   function pushSection() {
     if (!pushConfigured()) return '';
@@ -2793,6 +2796,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     h += '<div class="field"><label for="push-name">First name (optional)</label><input class="input" id="push-name" maxlength="30" autocomplete="given-name" value="' + esc(c.name) + '" placeholder="So we can say hi now and then"></div>';
     h += '<div class="field"><label for="push-time">Send time (your local time)</label><input class="input" type="time" id="push-time" step="900" value="' + c.time + '"></div>';
     h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px"><div><b id="pushlabel" style="font-size:14px">Send me a daily notification</b><div class="small">Wording follows the Hot and spicy switch above.</div></div><button type="button" class="switch" role="switch" aria-checked="' + c.on + '" aria-labelledby="pushlabel"' + (PUSH.busy ? ' disabled' : '') + ' data-act="push-toggle"><i></i></button></div>';
+    if (c.on && Notification.permission !== 'granted') h += '<div class="note" style="border-color:var(--danger)"><b>Your phone has stopped allowing Duology notifications.</b> Your switch is still on, but nothing can arrive until you allow them again. <button type="button" class="link" data-act="push-repair">Allow notifications again</button></div>';
     if (PUSH.msg) h += '<div class="note" role="status" aria-live="polite" style="' + (PUSH.ok ? '' : 'border-color:var(--danger)') + '">' + esc(PUSH.msg) + '</div>';
     return h + '</section>';
   }
@@ -2899,7 +2903,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     wxLoad();
     var w = wxPick(si, Date.now()); if (!w) return '';
     var nudge = isPro() ? '' : (tdPerson() ? ' <button type="button" class="link" data-act="paywall:today">See your personal Today with Pro</button>' : ' <button type="button" class="link" data-act="tab:onboard">Build your chart for a personal daily read</button>');
-    return '<div class="stack-s" style="gap:8px"><div class="dark-strip"><div class="k">Sky weather · ' + SIGNS[si].name + '</div><div class="v" style="font-family:var(--serif);font-style:italic;font-size:18px;font-weight:500;line-height:1.3;margin:4px 0">' + esc(w.h) + '</div><div style="font-size:14px;font-weight:400;line-height:1.45;opacity:.9">' + esc(w.body) + '</div></div><div class="small">For reflection and entertainment.' + nudge + '</div></div>';
+    return '<div class="stack-s" style="gap:8px"><div class="dark-strip"><div class="k">Sky weather · ' + SIGNS[si].name + '</div><div class="v" style="font-family:var(--serif);font-style:italic;font-size:18px;font-weight:500;line-height:1.3;margin:4px 0">' + esc(w.h) + '</div><div style="font-size:14px;font-weight:400;line-height:1.45;opacity:.9">' + esc(w.body) + '</div></div><div class="small">For reflection and entertainment.' + nudge + '</div>' + (tdPerson() && SHARE_FREE ? '<button type="button" class="btn-ghost" style="align-self:flex-start" data-act="share-open">Share my day as a picture</button>' : '') + '</div>';
   }
 
   // ---------- Today: the daily sky and numbers (Pro) ----------
@@ -2983,11 +2987,166 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       '<div class="stack-s" style="gap:8px"><div class="sec-k a">In your numbers</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">' + tile('Life Path', r.lp, esc(NUM_SHORT[r.lp] || '')) + tile('Year', r.py, 'personal') + tile('Month', r.pm, 'personal') + tile('Day', r.pd, 'personal') + '</div>' +
       '<div class="small">A ' + r.py + ' year inside Life Path ' + r.lp + ' is read as <b>' + esc(r.fit.toLowerCase()) + '</b>. Today is a ' + r.pd + ' day: ' + esc(DAY_THEME[r.pd].charAt(0).toLowerCase() + DAY_THEME[r.pd].slice(1)) + '</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="flex:1" data-act="today-go:forecast">What’s coming up</button><button type="button" class="btn-ghost" data-act="close-today">Done</button></div>' +
+      '<button type="button" class="btn-ghost" style="width:100%" data-act="share-open">Share my day as a picture</button>' +
       '<div class="small">Astrology and numerology are traditions for reflection, not predictions. Take what’s useful.</div></div></div>';
   }
   function todayEntry() {
     if (isPro()) { var st = tdStreak(false); return '<button type="button" class="card ck-row" data-act="today"><div style="min-width:0"><span class="nm">Today in the sky</span><span class="small">Your sky and numbers for today' + (st.n > 1 ? ' · ' + st.n + ' days in a row' : '') + '</span></div><span class="go" aria-hidden="true">›</span></button>'; }
     return '<button type="button" class="card ck-row" data-act="paywall:today"><div style="min-width:0"><span class="lock" style="color:var(--rust)">' + ICON.lock + 'Duology Pro</span><span class="nm">Today in the sky</span><span class="small">A daily read of the sky and your numbers, made for you.</span></div><span class="go" aria-hidden="true">›</span></button>';
+  }
+
+
+  // ---------- Share my day: a picture card for the day (sign, numbers, a first-person line) ----------
+  // Free to share on purpose: the card carries the app's name, so every share is an invitation. Set to false to make it Pro only.
+  var SHARE_FREE = true;
+  var DS = { data: null, asked: false };
+  var DS_LAYERS = ['cozy', 'chill', 'warm', 'fierce'];
+  var DS_NAME = { cozy: 'Cosy', chill: 'Chill', warm: 'Warm', fierce: 'Fierce' };
+  var DS_STYLE = {
+    cozy:   { bg: ['#1c1038', '#3b2468', '#150b2b'], ink: '#f1eaff', soft: '#b8a2ee', glow: '170,140,255' },
+    chill:  { bg: ['#0a1a17', '#16453a', '#08140f'], ink: '#e6f6ee', soft: '#8fd0b4', glow: '110,210,170' },
+    warm:   { bg: ['#ffb066', '#f0587c', '#8c2c6a'], ink: '#fff8ec', soft: '#ffe3b3', glow: '255,225,150' },
+    fierce: { bg: ['#06030a', '#2b0a16', '#06030a'], ink: '#fff2d2', soft: '#ffb43a', glow: '255,160,40' }
+  };
+  function dsLoad() {
+    if (DS.data || DS.asked) return; DS.asked = true;
+    try { fetch('daily-share.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { DS.data = d; if (ui.share) render(); } }).catch(function () {}); } catch (e) {}
+  }
+  // The mood of the day, worked out from the personal day number and the sky. Retrograde takes the edge off a fierce day.
+  function dsAutoLayer(r) {
+    var l = { 1: 'fierce', 8: 'fierce', 3: 'warm', 5: 'warm', 6: 'warm', 9: 'chill', 4: 'chill', 2: 'cozy', 7: 'cozy' }[r.pd] || 'chill';
+    if (r.retro.length && l === 'fierce') l = 'warm';
+    if (r.retro.length > 1 && l === 'warm') l = 'chill';
+    return l;
+  }
+  function dsLine(r, layer) {
+    var tone = store.settings.tone === 'hot' ? 'hot' : 'mum', i = DS_LAYERS.indexOf(layer), t = '';
+    try { t = DS.data.lines[r.mine || r.sun][tone][i]; } catch (e) {}
+    if (!t) t = 'This ' + (r.mine || r.sun) + ' is having a {n} day today.';
+    return t.replace(/\{n\}/g, r.pd);
+  }
+  function dsRand(seed) { var x = seed >>> 0 || 1; return function () { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+  function dsWrap(ctx, text, maxW) {
+    var words = text.split(' '), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); return lines;
+  }
+  function dsDraw(cv, r, layer) {
+    var W = 1080, H = 1350, ctx = cv.getContext('2d'), st = DS_STYLE[layer], cx = 540, cy = 560, rnd = dsRand(r.pd * 7919 + new Date().getDate() * 131 + DS_LAYERS.indexOf(layer));
+    var SERIF = 'Fraunces, Georgia, "Times New Roman", serif', SANS = '"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif', SYM = '"Noto Sans Symbols", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif';
+    cv.width = W; cv.height = H; ctx.clearRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, st.bg[0]); g.addColorStop(0.5, st.bg[1]); g.addColorStop(1, st.bg[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var i, k, a;
+    // stars
+    var nStars = layer === 'warm' ? 40 : 110;
+    for (i = 0; i < nStars; i++) { var sx = rnd() * W, sy = rnd() * H, sr = 0.8 + rnd() * 2.2; ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + rnd() * 0.45) + ')'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.2832); ctx.fill(); }
+    function glow(r0, r1, alpha) { var rg = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1); rg.addColorStop(0, 'rgba(' + st.glow + ',' + alpha + ')'); rg.addColorStop(1, 'rgba(' + st.glow + ',0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); }
+    if (layer === 'cozy') {
+      glow(40, 560, 0.42);
+      for (i = 0; i < 14; i++) { var bx = 90 + rnd() * 900, by = 120 + rnd() * 1000, br = 14 + rnd() * 46, bg2 = ctx.createRadialGradient(bx, by, 0, bx, by, br); bg2.addColorStop(0, 'rgba(200,175,255,' + (0.18 + rnd() * 0.18) + ')'); bg2.addColorStop(1, 'rgba(200,175,255,0)'); ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.2832); ctx.fill(); }
+      [330, 250].forEach(function (rr, j) { ctx.strokeStyle = 'rgba(200,180,255,' + (0.22 - j * 0.06) + ')'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 6.2832); ctx.stroke(); });
+    } else if (layer === 'chill') {
+      glow(60, 480, 0.2);
+      ctx.strokeStyle = 'rgba(160,225,195,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 300, 0, 6.2832); ctx.stroke();
+      ctx.setLineDash([4, 18]); ctx.strokeStyle = 'rgba(160,225,195,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 360, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+    } else if (layer === 'warm') {
+      glow(20, 640, 0.6);
+      ctx.save(); ctx.translate(cx, cy);
+      var rayG = ctx.createRadialGradient(0, 0, 60, 0, 0, 700); rayG.addColorStop(0, 'rgba(255,244,210,.34)'); rayG.addColorStop(1, 'rgba(255,244,210,0)'); ctx.fillStyle = rayG;
+      for (i = 0; i < 14; i++) { a = i / 14 * 6.2832 + 0.1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a - 0.1) * 800, Math.sin(a - 0.1) * 800); ctx.lineTo(Math.cos(a + 0.1) * 800, Math.sin(a + 0.1) * 800); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    } else {
+      // fierce: a flowing aura of flame strands rising from behind the glyph
+      glow(20, 620, 0.5);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (i = 0; i < 30; i++) {
+        var side = rnd() < 0.5 ? -1 : 1, bxx = cx + side * (10 + rnd() * 190), byy = cy + 170 + rnd() * 110, h = 640 + rnd() * 420, amp = 50 + rnd() * 110, fr = 1.1 + rnd() * 1.5, ph = rnd() * 6.2832, lean = side * (20 + rnd() * 170), hue = 16 + rnd() * 32, w0 = 26 + rnd() * 34, steps = 40, L = [], R = [];
+        for (k = 0; k <= steps; k++) {
+          var t = k / steps, mx = bxx + lean * t * t + Math.sin(t * fr * 3.1416 + ph) * amp * t, my = byy - h * t, ww = w0 * Math.pow(1 - t, 0.85) / 2;
+          L.push([mx - ww, my]); R.push([mx + ww, my]);
+        }
+        var fg = ctx.createLinearGradient(0, byy, 0, byy - h); fg.addColorStop(0, 'hsla(' + hue + ',100%,52%,0)'); fg.addColorStop(0.14, 'hsla(' + hue + ',100%,52%,.36)'); fg.addColorStop(0.5, 'hsla(' + (hue + 14) + ',100%,58%,.2)'); fg.addColorStop(1, 'hsla(50,100%,70%,0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+        for (k = 1; k <= steps; k++) ctx.lineTo(L[k][0], L[k][1]);
+        for (k = steps; k >= 0; k--) ctx.lineTo(R[k][0], R[k][1]);
+        ctx.closePath(); ctx.fill();
+      }
+      for (i = 0; i < 60; i++) { var ex = cx + (rnd() - 0.5) * 760, ey = cy - 420 + rnd() * 760; ctx.fillStyle = 'rgba(255,' + (170 + Math.floor(rnd() * 70)) + ',60,' + (0.3 + rnd() * 0.5) + ')'; ctx.beginPath(); ctx.arc(ex, ey, 1.5 + rnd() * 3.5, 0, 6.2832); ctx.fill(); }
+      ctx.restore();
+    }
+    // top line: date
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = layer === 'warm' ? '#6b1d52' : st.soft; ctx.font = '700 30px ' + SANS;
+    var dt = fmtDate(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase().split('').join(String.fromCharCode(8202));
+    ctx.fillText(dt, cx, 110);
+    ctx.font = '700 26px ' + SANS; ctx.fillStyle = layer === 'warm' ? '#6b1d52' : st.ink; ctx.globalAlpha = 0.85; ctx.fillText(r.mine.toUpperCase().split('').join(String.fromCharCode(8202)) + '  ·  ' + DS_NAME[layer].toUpperCase() + ' DAY', cx, 156); ctx.globalAlpha = 1;
+    // glyph
+    var glyphCh = SIGNS.filter(function (x) { return x.name === r.mine; })[0].glyph + '\uFE0E';
+    ctx.font = '400 400px ' + SYM; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(' + st.glow + ',.85)'; ctx.shadowBlur = layer === 'fierce' ? 70 : layer === 'warm' ? 40 : layer === 'cozy' ? 50 : 18;
+    ctx.fillStyle = layer === 'fierce' ? '#fff0c4' : st.ink; ctx.fillText(glyphCh, cx, cy + 10); ctx.shadowBlur = 0; ctx.textBaseline = 'alphabetic';
+    // number badges
+    function badge(x, y, rad, n, label, hero) {
+      ctx.save();
+      if (layer === 'cozy') { ctx.fillStyle = 'rgba(190,165,250,' + (hero ? 0.38 : 0.22) + ')'; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill(); }
+      else if (layer === 'chill') { ctx.strokeStyle = 'rgba(160,225,195,' + (hero ? 0.9 : 0.5) + ')'; ctx.lineWidth = hero ? 3 : 2; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.stroke(); }
+      else if (layer === 'warm') { ctx.fillStyle = 'rgba(255,248,236,' + (hero ? 0.95 : 0.78) + ')'; ctx.shadowColor = 'rgba(120,30,80,.35)'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 0; }
+      else { ctx.fillStyle = 'rgba(10,4,8,.7)'; ctx.strokeStyle = '#ffb43a'; ctx.lineWidth = hero ? 5 : 3; ctx.shadowColor = 'rgba(255,160,40,.9)'; ctx.shadowBlur = hero ? 36 : 18; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = layer === 'warm' ? '#8c2c6a' : st.ink; ctx.font = '600 ' + Math.round(rad * 1.05) + 'px ' + SERIF; ctx.fillText(String(n), x, y + 4);
+      ctx.textBaseline = 'alphabetic'; ctx.fillStyle = layer === 'warm' ? '#6b1d52' : st.ink; ctx.globalAlpha = 0.9; ctx.font = '700 ' + (hero ? 26 : 22) + 'px ' + SANS; ctx.fillText(label.toUpperCase(), x, y + rad + 34); ctx.restore();
+    }
+    badge(170, 330, 62, r.lp, 'Life Path', false); badge(910, 330, 62, r.py, 'Year', false);
+    badge(150, 760, 62, r.pm, 'Month', false); badge(900, 740, 92, r.pd, 'Today', true);
+    // the line
+    var line = dsLine(r, layer); ctx.fillStyle = st.ink; ctx.textAlign = 'center';
+    var fs = 62; ctx.font = (layer === 'fierce' ? '600 italic ' : '500 italic ') + fs + 'px ' + SERIF;
+    var lines = dsWrap(ctx, line, 880); if (lines.length > 4) { fs = 54; ctx.font = (layer === 'fierce' ? '600 italic ' : '500 italic ') + fs + 'px ' + SERIF; lines = dsWrap(ctx, line, 900); }
+    var y0 = 1075 - (lines.length - 1) * fs * 0.62;
+    if (layer === 'fierce') { ctx.shadowColor = 'rgba(255,150,30,.7)'; ctx.shadowBlur = 22; }
+    lines.forEach(function (ln, j) { ctx.fillText(ln, cx, y0 + j * fs * 1.22); }); ctx.shadowBlur = 0;
+    // footer
+    ctx.fillStyle = st.soft; ctx.font = '700 32px ' + SERIF; ctx.fillText('Duology', cx, 1250);
+    ctx.fillStyle = st.ink; ctx.globalAlpha = 0.75; ctx.font = '500 24px ' + SANS; ctx.fillText('Your stars and numbers, in plain English  ·  scvd.app/duology', cx, 1290); ctx.globalAlpha = 1;
+  }
+  function dsReport() { var p = tdPerson(); if (!p) return null; var r = todayReport(p, Date.now()); r.mine = SIGNS[signOf(r.c.pos.sun)].name; return r; }
+  function dsLayerNow(r) { var l = ui.share && ui.share.layer; return DS_LAYERS.indexOf(l) >= 0 ? l : dsAutoLayer(r); }
+  function shareSheet() {
+    dsLoad(); var r = dsReport(); if (!r) return '';
+    var cur = dsLayerNow(r);
+    return '<div class="scrim" data-act="share-close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">' +
+      '<div class="sheet-head"><div><span class="lock">Share my day</span><div class="sheet-title" id="sh-title">Your day, as a picture</div><div class="small">Pick the mood that fits. The card picks one for you from today’s sky and numbers.</div></div><button type="button" class="x" aria-label="Close" data-act="share-close" id="sh-close">' + ICON.x + '</button></div>' +
+      '<canvas id="sh-canvas" width="1080" height="1350" role="img" aria-label="Your Duology day card" style="width:100%;height:auto;border-radius:14px;display:block"></canvas>' +
+      '<div class="seg" role="group" aria-label="Mood of the card" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + DS_LAYERS.map(function (l) { return '<button type="button" data-act="share-layer:' + l + '" aria-pressed="' + (l === cur) + '">' + DS_NAME[l] + '</button>'; }).join('') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="flex:1" data-act="share-send">Share</button><button type="button" class="btn-ghost" data-act="share-save">Save picture</button></div>' +
+      '<div class="small">Uses your ' + (store.settings.tone === 'hot' ? 'spicy' : 'clean') + ' tone setting. Only the picture is shared: nothing about you leaves your phone except what you choose to send.</div></div></div>';
+  }
+  function dsPaint() {
+    var cv = document.getElementById('sh-canvas'), r = dsReport(); if (!cv || !r) return;
+    var l = dsLayerNow(r), go = function () { var c2 = document.getElementById('sh-canvas'); if (c2) dsDraw(c2, r, l); };
+    go();
+    try { if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('italic 500 60px Fraunces'), document.fonts.load('600 24px "Instrument Sans"'), document.fonts.load('600 60px Fraunces')]).then(go, go); } catch (e) {}
+  }
+  function dsBlob(cb) {
+    var r = dsReport(); if (!r) return; var cv = document.createElement('canvas'); dsDraw(cv, r, dsLayerNow(r));
+    try { cv.toBlob(function (b) { cb(b, r); }, 'image/png'); } catch (e) { cb(null, r); }
+  }
+  function dsSend() {
+    dsBlob(function (b, r) {
+      if (!b) { toast('Couldn’t make the picture. Try Save picture.'); return; }
+      var f; try { f = new File([b], 'duology-my-day.png', { type: 'image/png' }); } catch (e) { f = null; }
+      var url = 'https://scvd.app/duology?ref=day', text = dsLine(r, dsLayerNow(r));
+      if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) { navigator.share({ files: [f], title: 'My day on Duology', text: text + ' ' + url }).catch(function () {}); }
+      else if (navigator.share) { navigator.share({ title: 'My day on Duology', text: text, url: url }).catch(function () {}); }
+      else { dsSave(); }
+    });
+  }
+  function dsSave() {
+    dsBlob(function (b) {
+      if (!b) { toast('Couldn’t make the picture.'); return; }
+      var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'duology-my-day.png'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast('Picture saved. Post it wherever you like.');
+    });
   }
 
   // ---------- Clicks: saved Click matches (Pro) ----------
@@ -3214,6 +3373,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     if (ui.paywall) return paywallSheet();
     if (ui.promo) return promoSheet();
     if (ui.wxOpen) return wxSheet();
+    if (ui.share) return shareSheet();
     if (ui.today) return todaySheet();
     var p = active(); if (!ui.card || !p) return '';
     var c = getChart(p), cd;
@@ -3248,10 +3408,11 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     var tabs = (scr === 'onboard' || !active()) ? '' : '<nav class="tabs" aria-label="Main">' + TABS.map(function (t) { return '<button type="button" data-act="tab:' + t[0] + '"' + (scr === t[0] || (scr === 'signs' && t[0] === 'forecast') || (scr === 'report' && t[0] === 'chart') ? ' aria-current="page"' : '') + '>' + ICON[t[0]] + t[1] + '</button>'; }).join('') + '</nav>';
     if (scr === 'welcome') { root.innerHTML = '<main id="main" style="padding:0">' + body + '</main>'; return; }
     root.innerHTML = '<header class="top"><div class="brand">Du<em>ology</em>' + (isPro() ? '<button type="button" class="pro-badge" data-act="tab:settings" aria-label="Duology Pro is active. Open Settings">Pro</button>' : '') + '</div><div class="screen-name">' + NAMES[scr] + '</div></header><main id="main">' + body + '</main>' + tabs + sheet();
-    var anySheet = ui.card || ui.paywall || ui.claim || ui.today || ui.promo || ui.wxOpen;
+    var anySheet = ui.card || ui.paywall || ui.claim || ui.today || ui.promo || ui.wxOpen || ui.share;
     document.body.style.overflow = anySheet ? 'hidden' : '';
-    if (anySheet && !keepFocus) { var cb = document.getElementById('cl-close') || document.getElementById('td-close') || document.getElementById('pm-close') || document.getElementById('wx-close') || document.getElementById('pw-close') || document.getElementById('sheet-close'); if (cb) cb.focus(); }
+    if (anySheet && !keepFocus) { var cb = document.getElementById('cl-close') || document.getElementById('sh-close') || document.getElementById('td-close') || document.getElementById('pm-close') || document.getElementById('wx-close') || document.getElementById('pw-close') || document.getElementById('sheet-close'); if (cb) cb.focus(); }
     keepFocus = false;
+    if (ui.share) dsPaint();
     if (ui.payNote) { var pn = ui.payNote; ui.payNote = ''; toast(pn); }
     if (scr === 'onboard') wireOnboard();
     if (scr === 'learn' && ui.lesson) { var el = document.getElementById('lesson-' + ui.lesson); if (el) el.scrollIntoView({ block: 'center' }); }
@@ -3440,6 +3601,11 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       case 'close-card': ui.card = null; render(); break;
       case 'today': openToday(false); break;
       case 'close-today': ui.today = false; render(); break;
+      case 'share-open': if (!tdPerson() || (!SHARE_FREE && !isPro())) { openPaywall('today'); break; } ui.share = { layer: 'auto' }; render(); break;
+      case 'share-close': ui.share = null; render(); break;
+      case 'share-layer': if (ui.share) { ui.share.layer = arg; keepFocus = true; render(); } break;
+      case 'share-send': dsSend(); break;
+      case 'share-save': dsSave(); break;
       case 'promo-open': ui.promo = true; ui.card = null; ui.paywall = null; ui.today = false; render(); break;
       case 'promo-close': ui.promo = false; promoDismiss(); render(); break;
       case 'promo-dismiss': promoDismiss(); render(); break;
@@ -3455,6 +3621,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       case 'numsys': s.numSys = arg; save(); render(); break;
       case 'masters': s.masters = !s.masters; save(); render(); break;
       case 'tone': s.tone = s.tone === 'hot' ? 'mum' : 'hot'; save(); pushTouch(); render(); break;
+      case 'push-repair': pushEnable(); break;
       case 'push-toggle': if (pushCfg().on) pushDisable(); else pushEnable(); break;
       case 'show-all-asp': ui.showAllAsp = true; render(); break;
       case 'learn': ui.lesson = arg; go('learn'); break;
@@ -3516,7 +3683,8 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (ui.claim && ui.claim.state !== 'working') { ui.claim = null; render(); }
+    if (ui.share) { ui.share = null; render(); }
+    else if (ui.claim && ui.claim.state !== 'working') { ui.claim = null; render(); }
     else if (ui.paywall && !ui.payBusy) { ui.paywall = null; render(); }
     else if (ui.promo) { ui.promo = false; render(); }
     else if (ui.wxOpen) { ui.wxOpen = false; render(); }
