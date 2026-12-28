@@ -3008,6 +3008,28 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     warm:   { bg: ['#ffb066', '#f0587c', '#8c2c6a'], ink: '#fff8ec', soft: '#ffe3b3', glow: '255,225,150' },
     fierce: { bg: ['#06030a', '#2b0a16', '#06030a'], ink: '#fff2d2', soft: '#ffb43a', glow: '255,160,40' }
   };
+  // The twelve sign glyphs drawn as shapes, so the card looks identical on every phone (phone symbol fonts differ a lot).
+  // Each one is drawn in a 100 x 100 box centred on 0,0 and stroked with round ends.
+  function dsCirc(c, x, y, r) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832); }
+  var DS_GLYPHS = [
+    function (c) { c.moveTo(0, 44); c.lineTo(0, -14); c.moveTo(0, -14); c.arc(-19, -14, 19, 0, Math.PI * 0.92, true); c.moveTo(0, -14); c.arc(19, -14, 19, Math.PI, Math.PI * 2.08, false); },                 // Aries
+    function (c) { c.moveTo(-26, -34); c.arc(0, -34, 26, Math.PI, 0, true); c.moveTo(22, 18); c.arc(0, 18, 22, 0, 6.2832); },                                                                           // Taurus
+    function (c) { c.moveTo(-34, -36); c.quadraticCurveTo(0, -22, 34, -36); c.moveTo(-34, 36); c.quadraticCurveTo(0, 22, 34, 36); c.moveTo(-14, -28); c.lineTo(-14, 28); c.moveTo(14, -28); c.lineTo(14, 28); }, // Gemini
+    function (c) { dsCirc(c, -20, -12, 8); c.moveTo(-28, -12); c.bezierCurveTo(-28, -38, 14, -44, 38, -24); dsCirc(c, 20, 12, 8); c.moveTo(28, 12); c.bezierCurveTo(28, 38, -14, 44, -38, 24); },        // Cancer
+    function (c) { dsCirc(c, -24, 18, 10); c.moveTo(-24, 8); c.bezierCurveTo(-24, -20, -14, -42, 6, -42); c.bezierCurveTo(26, -42, 32, -20, 24, 0); c.bezierCurveTo(18, 16, 18, 30, 22, 38); c.bezierCurveTo(26, 46, 38, 46, 42, 36); }, // Leo
+    function (c) { c.moveTo(-38, -30); c.lineTo(-38, 22); c.moveTo(-38, -22); c.bezierCurveTo(-38, -40, -20, -40, -20, -22); c.lineTo(-20, 22); c.moveTo(-20, -22); c.bezierCurveTo(-20, -40, -2, -40, -2, -22); c.lineTo(-2, 14); c.bezierCurveTo(-2, 42, 38, 40, 38, 18); c.bezierCurveTo(38, 4, 16, 6, 16, 24); c.bezierCurveTo(16, 34, 26, 38, 34, 34); }, // Virgo
+    function (c) { c.moveTo(-42, 34); c.lineTo(42, 34); c.moveTo(-42, 20); c.lineTo(-19, 20); c.arc(0, 4, 24.8, Math.PI - 0.70, 0.70, false); c.lineTo(42, 20); },                                                  // Libra
+    function (c) { c.moveTo(-38, -30); c.lineTo(-38, 22); c.moveTo(-38, -22); c.bezierCurveTo(-38, -40, -20, -40, -20, -22); c.lineTo(-20, 22); c.moveTo(-20, -22); c.bezierCurveTo(-20, -40, -2, -40, -2, -22); c.lineTo(-2, 24); c.bezierCurveTo(-2, 40, 20, 42, 36, 26); c.moveTo(24, 26); c.lineTo(38, 24); c.lineTo(36, 10); c.moveTo(38, 24); c.lineTo(34, 28); }, // Scorpio
+    function (c) { c.moveTo(-36, 36); c.lineTo(36, -36); c.moveTo(6, -36); c.lineTo(36, -36); c.lineTo(36, -6); c.moveTo(-24, -8); c.lineTo(8, 24); }, // Sagittarius
+    function (c) { c.moveTo(-40, -26); c.bezierCurveTo(-34, -38, -24, -36, -22, -20); c.lineTo(-8, 26); c.lineTo(8, -22); c.bezierCurveTo(14, -42, 36, -34, 36, -10); c.bezierCurveTo(36, 8, 20, 12, 20, 26); dsCirc(c, 28, 30, 10); }, // Capricorn
+    function (c) { c.moveTo(-42, -8); c.lineTo(-28, -20); c.lineTo(-14, -8); c.lineTo(0, -20); c.lineTo(14, -8); c.lineTo(28, -20); c.lineTo(42, -8); c.moveTo(-42, 18); c.lineTo(-28, 6); c.lineTo(-14, 18); c.lineTo(0, 6); c.lineTo(14, 18); c.lineTo(28, 6); c.lineTo(42, 18); }, // Aquarius
+    function (c) { c.moveTo(-24, -42); c.bezierCurveTo(-50, -18, -50, 18, -24, 42); c.moveTo(24, -42); c.bezierCurveTo(50, -18, 50, 18, 24, 42); c.moveTo(-34, 0); c.lineTo(34, 0); } // Pisces
+  ];
+  function dsGlyph(c, si, cx, cy, size) {
+    var g = DS_GLYPHS[si]; if (!g) return;
+    c.save(); c.translate(cx, cy); c.scale(size / 100, size / 100); c.lineWidth = 7.5; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); g(c); c.stroke(); c.restore();
+  }
+
   function dsLoad() {
     if (DS.data || DS.asked) return; DS.asked = true;
     try { fetch('daily-share.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { DS.data = d; if (ui.share) render(); } }).catch(function () {}); } catch (e) {}
@@ -3094,10 +3116,9 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     ctx.fillText(dt, cx, 110);
     ctx.font = '700 26px ' + SANS; ctx.fillStyle = layer === 'warm' ? '#6b1d52' : st.ink; ctx.globalAlpha = 0.85; ctx.fillText(r.mine.toUpperCase().split('').join(String.fromCharCode(8202)) + '  ·  ' + DS_NAME[layer].toUpperCase() + ' DAY', cx, 156); ctx.globalAlpha = 1;
     // glyph
-    var glyphCh = SIGNS.filter(function (x) { return x.name === r.mine; })[0].glyph + '\uFE0E';
-    ctx.font = '400 370px ' + SYM; ctx.textBaseline = 'middle';
+    var gi = 0; SIGNS.forEach(function (x, k) { if (x.name === r.mine) gi = k; });
     ctx.shadowColor = 'rgba(' + st.glow + ',.85)'; ctx.shadowBlur = layer === 'fierce' ? 70 : layer === 'warm' ? 40 : layer === 'cozy' ? 50 : 18;
-    ctx.fillStyle = layer === 'fierce' ? '#fff0c4' : st.ink; ctx.fillText(glyphCh, cx, cy + 10); ctx.shadowBlur = 0; ctx.textBaseline = 'alphabetic';
+    ctx.strokeStyle = layer === 'fierce' ? '#fff0c4' : st.ink; dsGlyph(ctx, gi, cx, cy + 10, 330); ctx.shadowBlur = 0;
     // number badges
     function badge(x, y, rad, n, label, hero) {
       ctx.save();
