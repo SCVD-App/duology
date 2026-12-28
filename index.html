@@ -1357,6 +1357,389 @@ function digNote(id, si) { var t = dignityNote(id, si); return (id === 'sun' || 
 function aspName(ap) { return 'the ' + ap.asp.name.toLowerCase() + ' between your ' + PLANETS[ap.a].name + ' and ' + PLANETS[ap.b].name; }
 function homeEl(planet) { var nm = PLANET_HOME[planet]; return SIGNS.filter(function (s) { return s.name === nm; })[0].el; }
 
+// ===== LOVE / MONEY / WORK START =====
+// Extra report sections: Love, Money, Work, Strengths and blind spots, and Who you click with.
+// All rules-based, runs on the device. Index 0 = Aries ... 11 = Pisces.
+
+var LM_LOVE_HOW = [
+  'boldly and straight away, with no games and a bit of the chase in it',
+  'slowly, steadily and physically: loyalty, good food and being there, rather than grand speeches',
+  'through words: banter, curiosity and a partner who keeps your mind interested',
+  'by looking after people: you remember the small things and turn a relationship into a home',
+  'generously and a little theatrically, with big gestures, loyalty and a need to be adored back',
+  'through acts of service and attention to detail: fixing, planning and noticing what others miss',
+  'gracefully and as a true partner: fair, romantic and happiest when two people are in balance',
+  'all in or not at all: intense, private, fiercely loyal and unafraid of the deep end',
+  'with enthusiasm and honesty, and a need for freedom, so your best partner is also your adventure mate',
+  'slowly and seriously, proving it with commitment and effort over years rather than words',
+  'as a friend first: loyal and open-minded, with a real need for space and a partner who gets your quirks',
+  'with your whole heart: romantic, forgiving and dreamy, and sometimes in love with the idea of the person'
+];
+var LM_LOVE_SNAG = [
+  'rushing in, losing interest once the chase is over, or flaring up in arguments',
+  'possessiveness, stubbornness, and staying somewhere comfortable long after it stopped working',
+  'keeping things light so nothing has to get too real, or getting bored when the novelty fades',
+  'clinging, sulking instead of saying what’s wrong, and taking offence at things that weren’t meant',
+  'needing constant appreciation, and a pride that finds it hard to say sorry first',
+  'criticising when you mean to help, and holding your partner to the standard you hold yourself',
+  'dodging the hard conversation to keep the peace, and losing yourself in the other person',
+  'jealousy, testing people, and holding back until you’re sure they can’t hurt you',
+  'bolting when it feels like a cage, and saying the blunt thing at the wrong moment',
+  'being guarded, working so hard you forget to be tender, and expecting people to earn trust slowly',
+  'going cool and distant when feelings get big, and sliding into being everyone’s friend',
+  'rose-tinted glasses, rescuing people who aren’t ready to change, and avoiding hard truths'
+];
+var LM_MONEY_HAB = [
+  'earn and spend on impulse, and do best when money is tied to a goal you’re keen on',
+  'like money to be solid: you save steadily, buy quality that lasts and feel secure with a cushion',
+  'earn through your wits and a few side streams, and spend on books, gadgets, trips and good conversations',
+  'save for security and family, and spend on home, food and the people you look after',
+  'enjoy money and enjoy sharing it: you spend on treats and gifts, and feel rich when you can be generous',
+  'budget, track and shop around, and do best with a system, though you can feel poorer than you are',
+  'spend on beauty, harmony and good company, and earn well through partnerships and people skills',
+  'are private about money and good at the long game: investing, shared finances and keeping something back',
+  'think big about money: you’ll spend on experiences and travel, and tend to trust it will work out',
+  'play the long game: you save, plan and build wealth slowly, and would rather own than rent',
+  'do money your own way: unusual earning ideas, and generosity to causes and friends over luxuries',
+  'give, spend and lose track of money easily, and do better with automatic savings than good intentions'
+];
+var LM_MONEY_SNAG = [
+  'Impulse buys, and starting things you don’t finish.',
+  'Hoarding, or staying in a safe job past its use-by date.',
+  'Scattering your income across too many things.',
+  'Saving out of worry, or spending to soothe a mood.',
+  'Paying for the lifestyle before you’ve earned it.',
+  'Underselling yourself, and fretting over small sums while missing big ones.',
+  'Retail therapy, and avoiding awkward money talks with partners.',
+  'Control, secrecy, and mixing money with power plays.',
+  'Over-promising, gambling on the big win and skipping the fine print.',
+  'Working so hard for security you forget to enjoy it, and being so careful you miss good chances.',
+  'Dismissing the boring basics like tax, super and budgets.',
+  'Lending to people who don’t pay back, and not asking for what you’re worth.'
+];
+var LM_JUP_LUCK = [
+  'taking the first step and backing yourself',
+  'steady, patient building and practical skills',
+  'learning, talking, writing and your network',
+  'family, home, property and caring work',
+  'confidence, creativity and being visible',
+  'skill, service and getting the details right',
+  'partnerships, fairness and the people you meet',
+  'depth, shared resources and riding out the tough stuff',
+  'travel, study and big ideas (Jupiter is at home here)',
+  'discipline, structure and long-term ambition',
+  'friends, groups and original thinking',
+  'compassion, intuition and trusting your gut'
+];
+var LM_SAT_LESSON = [
+  'learning to lead and to be patient with your own energy: authority comes from finishing what you start',
+  'building security slowly: money and comfort come late but last, and the lesson is to loosen your grip once it’s built',
+  'owning your voice: communication takes work early, then becomes a serious strength in writing, teaching or specialist knowledge',
+  'building a safe base: family and emotional security feel heavy at first and become your foundation',
+  'standing in your own light: you learn to be confident without needing applause, and your creativity matures with age',
+  'mastering a craft: you become the reliable expert, and the lesson is to stop being your own harshest critic',
+  'fairness and commitment: relationships and business partnerships teach you the most, slowly',
+  'trust and control: you’re tested on handling power, money and intimacy, and come out with serious resilience',
+  'earning your beliefs: you doubt easily and build a philosophy from experience, and may be a late bloomer in confidence',
+  'responsibility and ambition: this is Saturn at home, so you’re built for the long haul, but you need to schedule rest',
+  'finding your place in the group: you learn to be your own person without being alone',
+  'grounding your dreams: the task is giving your imagination a practical form, and setting boundaries'
+];
+var LM_CAREER_STYLE = [
+  'a self-starter who wants to lead, hates waiting for permission, and does best with a clear goal and some autonomy',
+  'dependable and hard to rattle: you do your best work in stable roles with a visible, tangible result',
+  'quick, curious and good with people and information: you like variety and plenty of conversations in a day',
+  'caring and tuned in: you read the room, remember what matters to people, and stay loyal to a team that treats you well',
+  'a natural in front of people: you bring confidence and warmth, and want your work to be seen and recognised',
+  'precise and useful: you notice what’s wrong, you fix it, and you’re happiest when your skills are properly used',
+  'a smooth operator: diplomatic, fair-minded and good at getting different people to work together',
+  'focused and fearless about the hard stuff: you dig until you understand, and handle pressure and secrets well',
+  'big-picture and restless: you like freedom, a purpose bigger than the daily grind, and learning on the job',
+  'a planner and builder: ambitious, disciplined and willing to work your way up one rung at a time',
+  'an original: you solve problems sideways, enjoy ideas and causes, and chafe at pointless rules',
+  'imaginative and empathetic: you’re strong where creativity or compassion count, and need a workplace that isn’t all spreadsheets'
+];
+var LM_CAREER_FIELDS = [
+  'leadership and start-ups, sport and fitness, emergency services, sales, trades and anything hands-on and fast',
+  'finance and banking, property, farming and gardening, cooking and hospitality, building, and music and the arts',
+  'writing, media, teaching, sales and marketing, tech, transport and anything built on communication',
+  'nursing and aged care, teaching, hospitality, counselling, real estate, and family or community businesses',
+  'management, the performing arts, entertainment, teaching, hospitality, marketing and creative direction',
+  'health and allied health, editing and research, analysis, admin and logistics, trades, and quality or compliance',
+  'law and mediation, design and the arts, HR, diplomacy, fashion and beauty, and anything client-facing',
+  'research and investigation, psychology, medicine, finance and insurance, and emergency work',
+  'travel and tourism, teaching and higher education, publishing, law, outdoor work and international business',
+  'management and business, engineering, government, finance, construction and anything with a ladder to climb',
+  'technology and science, engineering, social causes, community work and innovation',
+  'the arts and music, healing and caring work, counselling, photography, the sea, and anything creative or compassionate'
+];
+var LM_CAREER_SNAG = [
+  'impatience with slow people and slow processes',
+  'resisting change, even when it’s coming anyway',
+  'starting a lot and finishing less',
+  'taking criticism personally',
+  'needing the credit, and dodging the dull jobs',
+  'perfectionism and over-checking',
+  'indecision and avoiding conflict',
+  'control, and trusting too few people',
+  'overcommitting and skipping the paperwork',
+  'overwork, and being slow to delegate',
+  'detaching from colleagues, and bucking rules for the sake of it',
+  'avoiding confrontation and vague boundaries'
+];
+var LM_MC_WANT = [
+  'courage and initiative: someone who made things happen',
+  'reliability and quality: someone whose work stands up and lasts',
+  'knowledge and communication: someone who knows things and can explain them',
+  'care and protection: someone people trust with what matters to them',
+  'leadership and creativity: someone who stood out and inspired people',
+  'skill and usefulness: someone who got it right and made things work',
+  'fairness and taste: someone who brought people together and made things beautiful',
+  'depth and resilience: someone who handled what others couldn’t',
+  'vision and honesty: someone who widened people’s horizons',
+  'achievement and authority: someone who built something serious and rose through it',
+  'originality and progress: someone who did it differently and helped the group',
+  'imagination and compassion: someone who touched people and made them feel something'
+];
+var LM_MERC_WORK = [
+  'fast and straight to the point, which people respect, though you can steamroll quieter voices',
+  'calmly and deliberately: you think before you speak, and once you’ve decided you’re hard to move',
+  'quickly and fluently, with a talent for explaining and juggling several things at once',
+  'with feeling and memory: you remember what people said and pitch things in a way that feels personal',
+  'with confidence and flair: you persuade, present well and don’t mind a stage',
+  'precisely and analytically: you catch mistakes others miss and turn chaos into a process',
+  'diplomatically: you weigh both sides, and you’re good at wording things so people can hear them',
+  'with focus and depth: you read between the lines and ask the question that cuts to the truth',
+  'openly and enthusiastically, with the big picture first and the detail later',
+  'practically and economically: you say what’s needed, plan ahead and take the long view',
+  'originally: you see patterns others miss, and your ideas can be ahead of their time',
+  'intuitively and imaginatively: you pick up on mood and nuance, and need to put things in writing to be clear'
+];
+var LM_LP_WORK = {
+  1: 'A 1 tends to do best leading, starting things or working for yourself, where you’re not waiting on someone else’s say-so.',
+  2: 'A 2 tends to do best in teams, partnerships and supporting roles where tact and patience count: mediation, health, admin and client care.',
+  3: 'A 3 tends to do best where expression is rewarded: writing, speaking, design, entertainment, sales, teaching and anything social.',
+  4: 'A 4 tends to do best building and organising: trades, engineering, accounting, project management, operations and anything that needs doing properly.',
+  5: 'A 5 tends to do best with variety and movement: travel, sales, media, tech, events, and anything that isn’t the same desk every day.',
+  6: 'A 6 tends to do best looking after people: teaching, healthcare, hospitality, community work, and anything that makes a place feel like home.',
+  7: 'A 7 tends to do best on research, analysis and specialist work: science, tech, investigation, writing, and anything that rewards depth and quiet focus.',
+  8: 'An 8 is the number most tied to business, money and authority: management, finance, property, law, and building something that scales.',
+  9: 'A 9 tends to do best in work with a bigger purpose: the caring professions, teaching, the arts, charity and advocacy.'
+};
+var LM_LP_MONEY = {
+  1: 'A 1 earns best on its own terms. You’re the type to start something, and a ceiling above you will feel like a cage.',
+  2: 'A 2 earns steadily through partnerships, and tends to undervalue itself, so learn to name your price.',
+  3: 'A 3 earns through creativity and people but tends to spend it as it comes, so automating your savings pays.',
+  4: 'A 4 builds money slowly and solidly, and is usually the budget-keeper in any room.',
+  5: 'A 5 earns through variety, often from several sources, but money tends to come and go, so a safety buffer matters.',
+  6: 'A 6 earns through service and care and spends generously on home and family, so keep something back for yourself.',
+  7: 'A 7 doesn’t chase money for its own sake, so it tends to come through expertise, and you may need reminding to send the invoice.',
+  8: 'An 8 is the number most linked to money: strong earning potential, and a lesson about not letting it define your worth.',
+  9: 'A 9 is generous to a fault, with money flowing out as easily as it comes in, so set limits.'
+};
+var LM_EL_STRONG = {
+  fire: 'drive, courage and enthusiasm: you start things and lift other people’s energy',
+  earth: 'practicality, patience and follow-through: you make ideas real',
+  air: 'ideas, communication and perspective: you see both sides and connect people',
+  water: 'empathy, intuition and emotional depth: you sense what people don’t say'
+};
+var LM_EL_SNAG = {
+  fire: 'burning hot then out: impatience, ego, and running over quieter people',
+  earth: 'stubbornness, over-caution and being too attached to security',
+  air: 'overthinking, detachment and living in your head',
+  water: 'moodiness, absorbing other people’s feelings and taking things personally'
+};
+var LM_EL_MISSING = {
+  fire: 'You may find it hard to get started or to back yourself, and often look for spark in other people.',
+  earth: 'You may struggle with routine, money admin and the physical side of life, and often find your grounding in other people.',
+  air: 'You may find it hard to step back for perspective, or to talk about feelings in words, and often look to others for that.',
+  water: 'You may find feelings confusing or tend to avoid them, and often look to other people for emotional openness.'
+};
+var LM_MODE_STRONG = { cardinal: 'you start things and take the lead', fixed: 'you finish what you start and hold steady under pressure', mutable: 'you adapt quickly and cope with change' };
+var LM_MODE_SNAG = { cardinal: 'starting more than you finish', fixed: 'resisting change long after it’s needed', mutable: 'scattering your energy and finding it hard to commit' };
+var LM_VEN_ASP = {
+  moon: ['Your Venus and Moon get on, so what you want and what you need point the same way, and love tends to feel natural.', 'Your Venus and Moon pull slightly apart, so what attracts you and what makes you feel safe can differ. That’s worth knowing before you choose a partner.'],
+  mars: ['Your Venus and Mars work together: you know what you want and you can go after it.', 'Your Venus and Mars pull different ways, so desire and affection don’t always line up. Strong chemistry, and the odd argument.'],
+  jupiter: ['Your Venus and Jupiter link up, so you’re generous and optimistic in love, and people tend to want you to do well.', 'Your Venus and Jupiter clash a little: love is big and a bit extravagant, and you can over-promise or expect too much too fast.'],
+  saturn: ['Your Venus and Saturn link up: you’re loyal and steady, you take love seriously, and relationships tend to improve with age.', 'Your Venus and Saturn are in tension: you’re slow to trust and love can feel like a test. The upside is lasting commitment once you let someone in.'],
+  uranus: ['Your Venus and Uranus link up, so you need freedom and usually get it: an unusual, exciting love life, often starting as a friendship.', 'Your Venus and Uranus are in tension: sudden attractions, sudden exits, and wanting closeness and freedom at the same time.'],
+  neptune: ['Your Venus and Neptune link up: deeply romantic and compassionate, a soulmate kind of lover.', 'Your Venus and Neptune are in tension: you tend to idealise partners, and the reality check can sting. Look for evidence as well as feeling.'],
+  pluto: ['Your Venus and Pluto link up: intense, loyal and transformative in love. You don’t do shallow.', 'Your Venus and Pluto are in tension: all-or-nothing attraction, and a pull towards jealousy or control that’s worth keeping an eye on.']
+};
+var LM_BRINGS = [
+  'passion, honesty and a partner who’ll back you',
+  'loyalty, calm and creature comforts',
+  'humour, curiosity and endless conversation',
+  'nurturing, memory and a real home',
+  'warmth, generosity and a partner who’s proud of you',
+  'practical help, attention and quiet devotion',
+  'charm, fairness and a gift for keeping the peace',
+  'depth, intensity and total loyalty',
+  'fun, optimism and adventure',
+  'reliability, ambition and staying power',
+  'friendship, originality and respect for your freedom',
+  'tenderness, imagination and emotional openness'
+];
+// how a candidate partner sign sits against one of your placements (distance round the zodiac)
+var LM_REL_W = { 0: 2.5, 1: 0.5, 2: 2.5, 3: 0.5, 4: 3, 5: 0.5, 6: 2.5, 7: 0.5, 8: 3, 9: 0.5, 10: 2.5, 11: 0.5 };
+function lmRelWhy(d, P, el, short) {
+  if (short) {
+    if (d === 0) return 'is the same sign as your ' + P;
+    if (d === 2 || d === 10) return 'is a friendly element match for your ' + P;
+    if (d === 4 || d === 8) return 'shares the ' + el + ' element with your ' + P;
+    if (d === 6) return 'sits opposite your ' + P;
+    return lmRelWhy(d, P, el);
+  }
+  if (d === 0) return 'is the same sign as your ' + P + ', so you recognise each other straight away';
+  if (d === 2 || d === 10) return 'is a friendly element match for your ' + P + ' (a sextile), so conversation comes easily';
+  if (d === 4 || d === 8) return 'shares the ' + el + ' element with your ' + P + ' (a trine), the easiest match in astrology: you tend to want the same things';
+  if (d === 6) return 'sits opposite your ' + P + ', the classic chemistry pairing: each of you carries what the other is missing';
+  if (d === 3 || d === 9) return 'squares your ' + P + ': plenty of friction, and plenty of growth';
+  if (d === 1 || d === 11) return 'sits right next to your ' + P + ', so you’re similar enough to be curious and different enough to misread each other';
+  return 'makes an awkward angle with your ' + P + ': you don’t share an element or a style, so it takes some translating';
+}
+
+function lmHouseSign(c, h) { return signOf(c.cusps[h - 1]); }
+function lmIn(c, h) { return CHART_POINTS.filter(function (id) { return c.houses[id] === h; }); }
+function lmNames(ids) { var n = ids.map(function (id) { return PLANETS[id].name; }); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
+function lmA(name) { return /^[AEIOU]/.test(name) ? 'an ' + name : 'a ' + name; }
+function lmMaster(lp, r) { return lp.n === r ? '' : 'Your Life Path ' + lp.n + ' is a master number, and the ' + r + ' underneath it is the everyday layer. '; }
+function lmCap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function lmSections(p, c, settings) {
+  var S = function (id) { return signOf(c.pos[id]); };
+  var sun = S('sun'), moon = S('moon'), mer = S('mercury'), ven = S('venus'), mars = S('mars'), jup = S('jupiter'), sat = S('saturn');
+  var lp = lifePath(p.date, settings.masters), lpr = rootNum(lp.n);
+  var t = c.hasTime, secs = [], o, first = p.name.split(/\s+/)[0];
+
+  // ---------- LOVE ----------
+  o = [];
+  o.push('Venus is the planet of love, attraction and what you value. With Venus in ' + SIGNS[ven].name + ', astrologers say you love ' + LM_LOVE_HOW[ven] + '. ' +
+    'The snag to watch: ' + LM_LOVE_SNAG[ven] + '.' + (ven === sun ? ' ' + 'Venus shares your Sun sign, so that ' + SIGNS[sun].name + ' streak doubles up when it comes to love.' : ''));
+  o.push('Your Moon, in ' + SIGNS[moon].name + ', is what tells you whether you feel safe in a relationship. For that you need ' + MOON_NEED[moon] + '. That’s a different list from what attracts you, and it’s worth knowing both before you commit to someone.');
+  o.push('Mars is desire and the chase. With Mars in ' + SIGNS[mars].name + ', you go after what you want ' + MARS_GO[mars] + '. In a row with someone you love, ' + MARS_FIGHT[mars] + '.');
+  var va = c.aspects.filter(function (ap) { var other = ap.a === 'venus' ? ap.b : (ap.b === 'venus' ? ap.a : null); return other && LM_VEN_ASP[other]; }).slice(0, 2);
+  if (va.length) {
+    o.push('The tightest links to your Venus say more. ' + va.map(function (ap) { var other = ap.a === 'venus' ? ap.b : ap.a; return LM_VEN_ASP[other][ap.asp.easy === false ? 1 : 0]; }).join(' '));
+  }
+  if (c.retro.venus) o.push('Venus was retrograde when you were born. Astrologers read that as someone who loves more privately and more deliberately than most, rethinks past relationships, and often prefers depth over speed.');
+  if (t) {
+    var s7 = lmHouseSign(c, 7), s5 = lmHouseSign(c, 5), in7 = lmIn(c, 7), in5 = lmIn(c, 5);
+    o.push('Your 7th house is the house of committed partners, and it starts in ' + SIGNS[s7].name + '. Astrologers read that as being drawn to someone who is ' + SIGNS[s7].style + '.' + (in7.length ? ' You also have ' + lmNames(in7) + ' in it, so ' + (in7.length > 1 ? 'those parts' : 'that part') + ' of you is hard to separate from your closest relationships.' : '') +
+      ' Your 5th house, romance, flirting and fun, starts in ' + SIGNS[s5].name + ', so dating tends to bring out your ' + SIGNS[s5].style.split(',')[0] + ' side.' + (in5.length ? ' ' + lmNames(in5) + ' sits there too.' : ''));
+  } else {
+    o.push('Without a birth time we can’t read your 5th and 7th houses (romance and committed partners), because they depend on the exact sky at your birth. Add a birth time in your profile and this section grows.');
+  }
+  o.push('For the signs you’re most likely to click with, see “Who you click with” further down.');
+  secs.push({ h: 'Love: how you love, and what you need', paras: o });
+
+  // ---------- MONEY ----------
+  o = [];
+  o.push('Venus doubles as the planet of values and money. With Venus in ' + SIGNS[ven].name + ', astrologers say you ' + LM_MONEY_HAB[ven] + '. The usual trap: ' + rpLow(LM_MONEY_SNAG[ven]));
+  if (t) {
+    var s2 = lmHouseSign(c, 2), in2 = lmIn(c, 2), in8 = lmIn(c, 8);
+    o.push('Your 2nd house is the house of money you earn and what you own. It starts in ' + SIGNS[s2].name + ', so money matters tend to bring out your ' + SIGNS[s2].style.split(',')[0] + ' side.' + (in2.length ? ' ' + lmNames(in2) + (in2.length > 1 ? ' sit' : ' sits') + ' in it, so earning and what you own is a big part of how you see yourself.' : ' Nothing sits in it, which is common, so its sign does the talking.') +
+      (in8.length ? ' ' + lmNames(in8) + ' in your 8th house (shared money, debts, inheritance) ' + (in8.length > 1 ? 'say' : 'says') + ' other people’s resources and big financial swings matter in your story.' : ''));
+  } else {
+    o.push('Without a birth time we can’t read your 2nd house (the money you earn) or 8th house (shared money), so this section leans on Venus, Jupiter and Saturn by sign.');
+  }
+  o.push('Jupiter is the planet of growth and luck. In ' + SIGNS[jup].name + (t ? ', in your ' + ord(c.houses.jupiter) + ' house (' + HOUSE_SHORT[c.houses.jupiter] + ')' : '') + ', astrologers say opportunities tend to come through ' + LM_JUP_LUCK[jup] + '. Jupiter spends about a year in each sign, so it’s shared by everyone born that year; the house is what makes it personal.');
+  o.push('Saturn is the long-haul lesson, and it’s the one that decides how secure you feel. In ' + SIGNS[sat].name + (t ? ' (your ' + ord(c.houses.saturn) + ' house)' : '') + ', the lesson is ' + LM_SAT_LESSON[sat] + '.');
+  o.push('Numerology adds its own angle. ' + lmMaster(lp, lpr) + LM_LP_MONEY[lpr]);
+  o.push('Nobody can read a bank balance off a chart. What the chart can show is your habits, your blind spots and the kind of setup where you feel secure, which is the part you can actually change.');
+  secs.push({ h: 'Money: how you earn, spend and feel secure', paras: o });
+
+  // ---------- WORK ----------
+  o = [];
+  if (t) {
+    var mc = S('mc'), in10 = lmIn(c, 10), in6 = lmIn(c, 6), s6 = lmHouseSign(c, 6);
+    o.push('The top of your chart, the Midheaven, is in ' + SIGNS[mc].name + '. It’s read as career and reputation: you want to be known for ' + LM_MC_WANT[mc] + '.' +
+      (in10.length ? ' You also have ' + lmNames(in10) + ' in your 10th house (career and reputation), so ' + (in10.length > 1 ? 'those parts' : 'that part') + ' of you shows up in how the world sees your work.' : ''));
+  } else {
+    o.push('Without a birth time we can’t find your Midheaven (the career point at the top of your chart), so this reading leans on your Sun, Mercury, Mars and Saturn. Add a birth time and it sharpens.');
+  }
+  o.push('Your Sun is who you are on the job. With the Sun in ' + SIGNS[sun].name + ', at work you’re ' + LM_CAREER_STYLE[sun] + '. Traditionally the fields that suit ' + SIGNS[sun].name + ' include ' + LM_CAREER_FIELDS[sun] + '. Your work trap: ' + LM_CAREER_SNAG[sun] + '.');
+  o.push('Mercury is how you think and communicate, and in ' + SIGNS[mer].name + ' you communicate ' + LM_MERC_WORK[mer] + '. Mars is your drive: in ' + SIGNS[mars].name + ' you chase goals ' + MARS_GO[mars] + ', and when work gets tense, ' + MARS_FIGHT[mars] + '.');
+  if (t) o.push('Your 6th house is daily work: routines, colleagues and your health at work. It starts in ' + SIGNS[s6].name + ', so your day-to-day working style leans ' + SIGNS[s6].style.split(',')[0] + '.' + (in6.length ? ' ' + lmNames(in6) + (in6.length > 1 ? ' sit' : ' sits') + ' there, which colours your daily routine and how you handle stress at work.' : ''));
+  o.push('For your working life, Saturn in ' + SIGNS[sat].name + (t ? ' (your ' + ord(c.houses.saturn) + ' house, ' + HOUSE_SHORT[c.houses.saturn] + ')' : '') + ' means the lesson is ' + LM_SAT_LESSON[sat] + '. Saturn spends about two and a half years in each sign, so plenty of people share the sign' + (t ? '; the house is what makes it yours' : '') + '.');
+  o.push('Numerology: ' + lmMaster(lp, lpr) + LM_LP_WORK[lpr]);
+  o.push('None of this is a verdict on what job you should hold or a forecast of employment prospects. It’s a map of the conditions where you tend to do your best work: if your current job fights most of it, that’s useful to know, and if it matches, that’s probably why you’re good at it.');
+  secs.push({ h: 'Work: what you’re built for', paras: o });
+
+  // ---------- STRENGTHS AND BLIND SPOTS ----------
+  var cnt = { fire: 0, earth: 0, air: 0, water: 0 }, mc3 = { cardinal: 0, fixed: 0, mutable: 0 };
+  CHART_POINTS.forEach(function (id) { var sg = SIGNS[S(id)]; cnt[sg.el]++; mc3[sg.mode]++; });
+  var els = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+  var topEl = els[0], lowEl = els[3];
+  var modes = Object.keys(mc3).sort(function (a, b) { return mc3[b] - mc3[a]; }), topMode = modes[0];
+  var PERS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+  var strong = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].filter(function (id) { var n = dignityNote(id, S(id)); return /at home|exalted/.test(n) && !/detriment|fall/.test(n); });
+  var flow = c.aspects.filter(function (ap) { return ap.asp.easy === true && PERS.indexOf(ap.a) >= 0 || PERS.indexOf(ap.b) >= 0; }).filter(function (ap) { return CHART_POINTS.indexOf(ap.a) >= 0 && CHART_POINTS.indexOf(ap.b) >= 0; }).slice(0, 2);
+  var dd = NUM_DETAIL[lp.n] || NUM_DETAIL[lpr];
+  o = [];
+  o.push('<b>Your strengths.</b> The Sun gives you ' + SIGN_GIFT[sun] + '. Your chart leans ' + topEl + ' (' + cnt[topEl] + ' of your 10 planets), which astrologers read as ' + LM_EL_STRONG[topEl] + '. It leans ' + topMode + ' too, which means ' + LM_MODE_STRONG[topMode] + '. Numerology backs it up: your Life Path ' + lp.n + ' at its best is ' + rpLow(dd.good.replace(/\.$/, '')) + '.');
+  if (strong.length) o.push('Some of your planets sit in signs where they’re said to be strongest: ' + strong.map(function (id) { var n = dignityNote(id, S(id)); return PLANETS[id].name + ' in ' + SIGNS[S(id)].name + (/exalted/.test(n) ? ' (exalted)' : ' (at home)'); }).join(', ') + '. Those are the parts of you that tend to work without much effort.');
+  if (flow.length) o.push('Your easiest links, the places where two parts of you cooperate without a fight, are ' + flow.map(function (ap) { return aspName(ap); }).join(' and ') + '.');
+  o.push('<b>Your blind spots.</b> The Sun’s flip side is ' + SIGN_SNAG[sun] + '. A chart leaning ' + topEl + ' can tip into ' + LM_EL_SNAG[topEl] + ', and the ' + topMode + ' lean can mean ' + LM_MODE_SNAG[topMode] + '. ' + (cnt[lowEl] <= 1 ? 'Your chart is light on ' + lowEl + ' (' + (cnt[lowEl] === 0 ? 'none' : 'just one') + ' of your 10 planets). ' + LM_EL_MISSING[lowEl] + ' ' : '') + 'Numerology’s warning for ' + an(lp.n) + ' ' + lp.n + ': ' + rpLow(dd.watch.replace(/\.$/, '')) + '.');
+  var rx = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'].filter(function (id) { return c.retro[id]; });
+  if (rx.length) o.push('<b>Turned inward.</b> ' + lmNames(rx) + (rx.length > 1 ? ' were' : ' was') + ' retrograde when you were born. Astrologers read a retrograde planet as one you use more privately and on your own schedule, which can look like being a late bloomer in that area but often means you go deeper than most.');
+  o.push('Your tightest friction, and what to do with it, is in “Your growth edges” below. Blind spots are mostly the other side of the same strengths, which is the useful part: you don’t have to fix a weakness so much as know when it’s about to turn up.');
+  secs.push({ h: 'Your strengths and blind spots', paras: o });
+
+  // ---------- WHO YOU CLICK WITH ----------
+  var P4 = { sun: ['Sun', sun], venus: ['Venus', ven], moon: ['Moon', moon], mars: ['Mars', mars] };
+  function lens(keys, wts) {
+    var out = [];
+    for (var x = 0; x < 12; x++) {
+      var sc = 0, rs = [];
+      keys.forEach(function (k, i) { var d = (x - P4[k][1] + 12) % 12, w = LM_REL_W[d] * wts[i]; sc += w; rs.push({ label: P4[k][0] + ' in ' + SIGNS[P4[k][1]].name, d: d, w: w }); });
+      rs.sort(function (a, b) { return b.w - a.w; });
+      out.push({ x: x, sc: sc, rs: rs });
+    }
+    return out.sort(function (a, b) { return b.sc - a.sc || a.x - b.x; });
+  }
+  var seenRel = {};
+  function relKind(d) { return d === 0 ? 'same' : (d === 2 || d === 10) ? 'sext' : (d === 4 || d === 8) ? 'tri' : d === 6 ? 'opp' : 'other'; }
+  function why1(r, el) { var k = relKind(r.d), long = !seenRel[k]; seenRel[k] = 1; return lmRelWhy(r.d, r.label, el, !long); }
+  function who(cd, n) {
+    var nm = SIGNS[cd.x].name, el = SIGNS[cd.x].el, txt = '<b>' + nm + '</b> brings ' + LM_BRINGS[cd.x] + '. ' + lmCap(lmA(nm)) + ' partner ' + why1(cd.rs[0], el);
+    if (n > 1 && cd.rs[1] && LM_REL_W[cd.rs[1].d] >= 2.5) txt += ', and also ' + lmRelWhy(cd.rs[1].d, cd.rs[1].label, el, true);
+    return txt + '.';
+  }
+  var allr = lens(['sun', 'venus', 'moon', 'mars'], [2, 2, 1.5, 1]), attr = lens(['venus', 'mars'], [2, 1]), safe = lens(['moon', 'sun'], [2, 1]);
+  var hard = allr.slice(-2).reverse();
+  o = [];
+  o.push('Astrology’s rule of thumb is simple: signs in the same element, or in friendly elements, tend to feel easy together; opposite signs tend to have chemistry; signs at right angles tend to bring friction and growth. Duology weighs your Sun (who you are), Venus (what attracts you), Moon (what makes you feel safe) and Mars (desire) against each of the 12 signs, so what follows is yours, not just your Sun sign’s.');
+  o.push('<b>Best all-round.</b>');
+  allr.slice(0, 3).forEach(function (cd) { o.push(who(cd, 2)); });
+  o.push('<b>For chemistry and attraction</b> (your Venus in ' + SIGNS[ven].name + ' and Mars in ' + SIGNS[mars].name + ' decide who catches your eye).');
+  attr.slice(0, 2).forEach(function (cd) { o.push(who(cd, 1)); });
+  o.push('<b>For feeling safe</b> (your Moon in ' + SIGNS[moon].name + ' decides who you can actually relax around).');
+  safe.slice(0, 2).forEach(function (cd) { o.push(who(cd, 1)); });
+  o.push('<b>Needs more translating.</b> ' + hard.map(function (cd) { return SIGNS[cd.x].name + ' (brings ' + LM_BRINGS[cd.x] + ')'; }).join(' and ') + ' score lowest against your placements. That’s not a ban. Plenty of long, happy relationships are “wrong” on paper, and tension is also what keeps things interesting. It just means you’ll need to talk things through instead of assuming the other person sees it your way.');
+  o.push('<b>What to look for.</b> Your Venus says you’re drawn to someone who is ' + SIGNS[ven].style + '. Your Moon says you need ' + MOON_NEED[moon] + ' to feel safe enough to stay. When those two are in the same person, astrologers say you’ve found the real thing.');
+  var cz = chineseZodiac(c.utcMs);
+  o.push('<b>Two more lenses.</b> In Chinese astrology your animal, the ' + cz.animal + ', gets on best with the ' + cz.friends.join(' and the ') + ' and clashes with the ' + cz.clash + '. In numerology, your Life Path ' + lp.n + ' sits in the family of ' + FAMILY_NAME[FAMILY[lpr]] + ', and numbers in the same family tend to feel natural together.');
+  o.push('Want to test a real person instead of a sign? Clicks compares you with anyone’s birth date. <button type="button" class="link no-print" data-act="tab:clicks">Open Clicks</button>');
+  secs.push({ h: 'Who you click with', paras: o });
+  return secs;
+}
+
+// Short free taster shown on the chart screen
+function lmGlance(c, pro) {
+  var S = function (id) { return signOf(c.pos[id]); };
+  var sun = S('sun'), ven = S('venus');
+  var row = function (k, txt) { return '<div><b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--rust)">' + k + '</b><div style="font-size:15px;line-height:1.45;margin-top:2px">' + txt + '</div></div>'; };
+  return '<section class="stack-s"><h2>Love, money and work</h2><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">' +
+    row('Love', 'Venus in ' + SIGNS[ven].name + ': you love ' + LM_LOVE_HOW[ven] + '.') +
+    row('Money', 'Venus in ' + SIGNS[ven].name + ': you ' + LM_MONEY_HAB[ven] + '.') +
+    row('Work', 'Sun in ' + SIGNS[sun].name + ': at work you’re ' + LM_CAREER_STYLE[sun] + '.') +
+    '<button type="button" class="link" data-act="tab:report" style="text-align:left">' + (pro ? 'Read the full reading' : 'See what your whole chart says about love, money, work and who you click with') + ' \u203A</button></div></section>';
+}
+// ===== LOVE / MONEY / WORK END =====
+
+
+
 function buildReport(p, c, settings) {
   var first = p.name.split(/\s+/)[0];
   var S = function (id) { return signOf(c.pos[id]); };
@@ -1437,6 +1820,7 @@ function buildReport(p, c, settings) {
     ? 'Your Venus (' + SIGNS[ven].name + ') and Mars (' + SIGNS[mars].name + ') are in elements that don’t naturally mix. Astrologers read that as a gap between what attracts you and how you chase it. It’s often described as the recipe for chemistry, and the odd mixed signal.'
     : 'Your Venus (' + SIGNS[ven].name + ') and Mars (' + SIGNS[mars].name + ') sit in elements that get along, so what attracts you and how you go after it tend to work together.');
   secs.push({ h: 'Mind and heart', paras: o });
+  secs = secs.concat(lmSections(p, c, settings));
 
   // ---- 6. Your road: Life Path + Expression ----
   o = [];
@@ -2338,6 +2722,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       return '<button type="button" class="row-btn" data-act="card-place:' + id + '"><div class="orb' + (P.isPoint ? ' pt' : '') + '">' + glyph(id) + '</div><div style="flex:1"><b style="font-size:15px">' + title + '</b><div class="small" style="color:var(--ink2)">' + P.short + ': ' + S.style + '</div></div><span aria-hidden="true" style="color:var(--muted);font-size:18px">›</span></button>';
     }).join('') + '</section>');
     if (p.kind === 'pet') out.push('<div class="note">This is ' + esc(p.name.split(/\s+/)[0]) + '\u2019s real birth chart. The placement cards below use the standard meanings, which were written for people. The pet reading translates them for a ' + ({ dog: 'dog', cat: 'cat', horse: 'horse', bird: 'bird', rabbit: 'rabbit' }[p.species] || 'pet') + '.</div>');
+    if (p.kind !== 'pet') out.push(lmGlance(c, isPro()));
     out.push(reportEntry(p));
     // placements
     var free = isPro();
@@ -2472,7 +2857,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     if (!pro) {
       out.push(r.pet
         ? proCard('The rest of ' + esc(r.first) + '\u2019s reading', 'Character, what settles ' + (p.sex === 'boy' ? 'him' : 'her') + ', play and energy, love and affection, learning and training, how ' + (p.sex === 'boy' ? 'he' : 'she') + ' fits with each person in the family, and ' + (p.sex === 'boy' ? 'his' : 'her') + ' numbers. Plus a PDF copy to keep or share.', 'report', 'Unlock the full reading')
-        : proCard('The rest of your reading', 'More sections: your core, your inner world, how you come across, mind and heart, your Life Path road, where your stars and numbers meet, your growth edges, and where you are right now. Plus a PDF copy to keep or share.', 'report', 'Unlock the full reading'));
+        : proCard('The rest of your reading', 'More sections: your core, your inner world, how you come across, mind and heart, love, money and work, your strengths and blind spots, who you click with, your Life Path road, where your stars and numbers meet, your growth edges, and where you are right now. Plus a PDF copy to keep or share.', 'report', 'Unlock the full reading'));
     } else {
       out.push('<div class="r-foot">Duology \u00B7 astrology and numerology, explained \u00B7 scvd-app.github.io/duology</div>');
       out.push('<div class="r-cta print-only"><b>Want your own reading?</b><br>Build your chart for free at <b>scvd-app.github.io/duology</b>. No glyphs, no gatekeeping: every placement explained in plain English, plus your personal forecast and numbers.</div>');
