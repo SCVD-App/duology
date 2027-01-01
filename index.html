@@ -1654,7 +1654,7 @@ function lmSections(p, c, settings) {
   if (t) {
     var mc = S('mc'), in10 = lmIn(c, 10), in6 = lmIn(c, 6), s6 = lmHouseSign(c, 6);
     o.push('The top of your chart, the Midheaven, is in ' + SIGNS[mc].name + '. It’s read as career and reputation: you want to be known for ' + LM_MC_WANT[mc] + '.' +
-      (in10.length ? ' You also have ' + lmNames(in10) + ' in your 10th house (career and reputation), so ' + (in10.length > 1 ? 'those parts' : 'that part') + ' of you shows up in how the world sees your work.' : ''));
+      (in10.length ? ' You also have ' + lmNames(in10) + ' in your 10th house (career and reputation), so ' + (in10.length > 1 ? 'those parts of you show up' : 'that part of you shows up') + ' in how the world sees your work.' : ''));
   } else {
     o.push('Without a birth time we can’t find your Midheaven (the career point at the top of your chart), so this reading leans on your Sun, Mercury, Mars and Saturn. Add a birth time and it sharpens.');
   }
@@ -1674,7 +1674,7 @@ function lmSections(p, c, settings) {
   var modes = Object.keys(mc3).sort(function (a, b) { return mc3[b] - mc3[a]; }), topMode = modes[0];
   var PERS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
   var strong = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].filter(function (id) { var n = dignityNote(id, S(id)); return /at home|exalted/.test(n) && !/detriment|fall/.test(n); });
-  var flow = c.aspects.filter(function (ap) { return ap.asp.easy === true && PERS.indexOf(ap.a) >= 0 || PERS.indexOf(ap.b) >= 0; }).filter(function (ap) { return CHART_POINTS.indexOf(ap.a) >= 0 && CHART_POINTS.indexOf(ap.b) >= 0; }).slice(0, 2);
+  var flow = c.aspects.filter(function (ap) { return ap.asp.easy === true && (PERS.indexOf(ap.a) >= 0 || PERS.indexOf(ap.b) >= 0); }).filter(function (ap) { return CHART_POINTS.indexOf(ap.a) >= 0 && CHART_POINTS.indexOf(ap.b) >= 0; }).slice(0, 2);
   var dd = NUM_DETAIL[lp.n] || NUM_DETAIL[lpr];
   o = [];
   o.push('<b>Your strengths.</b> The Sun gives you ' + SIGN_GIFT[sun] + '. Your chart leans ' + topEl + ' (' + cnt[topEl] + ' of your 10 planets), which astrologers read as ' + LM_EL_STRONG[topEl] + '. It leans ' + topMode + ' too, which means ' + LM_MODE_STRONG[topMode] + '. Numerology backs it up: your Life Path ' + lp.n + ' at its best is ' + rpLow(dd.good.replace(/\.$/, '')) + '.');
