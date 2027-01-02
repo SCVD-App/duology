@@ -311,6 +311,14 @@ body.wl .app{background:transparent;border-color:transparent}
 .wl-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .wl-fine{margin:0;font-size:13px;line-height:1.5;color:rgba(245,243,238,.78);max-width:92%}
 .wl-link{background:none;border:none;padding:0;min-height:44px;color:#f5f3ee;font-size:14px;font-weight:600;text-decoration:underline;text-align:left}
+
+.pbar{height:8px;border-radius:4px;background:var(--line2);overflow:hidden}
+.pbar>i{display:block;height:100%;background:var(--rust);border-radius:4px}
+.inchart{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.55;color:var(--ink)}
+.inchart b{font-family:var(--serif)}
+.inchart .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+details.lesson.done summary .n{color:var(--flow)}
+.lesson-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
 </head>
 <body>
@@ -2447,7 +2455,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
 // ===== APP START =====
 (function () {
   var KEY = 'chartExplained.v1';
-  var DEFAULT_STORE = { profiles: [], clicks: [], activeId: null, settings: { houses: 'placidus', numSys: 'pyth', masters: true, zodiac: 'tropical', tone: 'mum' } };
+  var DEFAULT_STORE = { profiles: [], clicks: [], activeId: null, settings: { houses: 'placidus', numSys: 'pyth', masters: true, zodiac: 'tropical', tone: 'mum', focus: '' }, learn: { done: [] } };
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
@@ -2461,7 +2469,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
   // Adds one to a running total, so we can see roughly how many people use Duology and which country
   // they are in. Nothing you type ever goes with it. Leave COUNT_API empty to switch counting off.
   var COUNT_API = 'https://duology-counter.emblen-scott.workers.dev';
-  var COUNT_EVENTS = ['open', 'new', 'form', 'first', 'chart', 'read', 'wall', 'pro', 'gift'];
+  var COUNT_EVENTS = ['open', 'new', 'form', 'first', 'chart', 'read', 'wall', 'pro', 'gift', 'r1', 'r7', 'r30', 'lesson', 'course'];
   function track(ev) {
     try {
       if (!COUNT_API || COUNT_API.indexOf('REPLACE-ME') >= 0) return;
@@ -2490,8 +2498,22 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       var day = new Date().toISOString().slice(0, 10);
       if (localStorage.getItem('duology.counted') === day) return;
       localStorage.setItem('duology.counted', day);
-      if (!localStorage.getItem('duology.seen')) { localStorage.setItem('duology.seen', '1'); track('new'); }
+      if (!localStorage.getItem('duology.seen')) { localStorage.setItem('duology.seen', '1'); localStorage.setItem('duology.firstday', day); track('new'); }
       track('open');
+      returnCheck(day);
+    } catch (e) {}
+  }
+  // Does anyone come back? Each device keeps the date it was first seen (no ID, never sent). When it opens the app 1, 7 or 30+ days
+  // later it sends one anonymous tick ('r1', 'r7', 'r30'), once per device. Devices from before this existed are left out so the numbers stay honest.
+  function returnCheck(day) {
+    try {
+      var first = localStorage.getItem('duology.firstday');
+      if (!first) { localStorage.setItem('duology.firstday', 'legacy'); return; }
+      if (first === 'legacy') return;
+      var gap = Math.round((Date.parse(day) - Date.parse(first)) / 864e5);
+      if (gap >= 1) milestone('r1');
+      if (gap >= 7) milestone('r7');
+      if (gap >= 30) milestone('r30');
     } catch (e) {}
   }
 
@@ -2710,6 +2732,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     out.push('<div><h1>' + esc(p.name.split(/\s+/)[0]) + '’s chart</h1><p class="lede">' + birthLine(c) + '</p></div>');
     out.push(todayEntry());
     out.push(promoBanner());
+    out.push(focusCard(p));
     if (!c.hasTime) out.push('<div class="note">No birth time, so no houses or Rising sign. Those depend on which bit of sky was on the horizon when you were born, and that changes every few minutes. <button type="button" class="link" data-act="learn:time">Why?</button> <button type="button" class="link" data-act="edit-profile:' + p.id + '">Add a birth time</button></div>');
     if (c.houseFallback) out.push('<div class="note">Placidus houses don’t work this close to the poles (the maths breaks down), so we’ve used Equal houses instead.</div>');
     out.push('<div class="wheel">' + wheelSVG(c) + '</div>');
@@ -3055,9 +3078,87 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     return out.join('');
   }
 
+  // ---------- Courses: Astrology 101 (the lessons, in order, with your own chart alongside) ----------
+  var COURSES = [{ id: 'a101', title: 'Astrology 101', sub: 'Your chart, step by step', freeCount: 3,
+    lessons: ['planets', 'signs', 'houses', 'time', 'aspects', 'dignity', 'retro', 'ruler'] }];
+  function learnDone() { if (!store.learn || !Array.isArray(store.learn.done)) store.learn = { done: [] }; return store.learn.done; }
+  function lessonById(id) { return LESSONS.filter(function (l) { return l.id === id; })[0]; }
+  function courseProgress(co) { var d = learnDone(); var n = co.lessons.filter(function (id) { return d.indexOf(id) >= 0; }).length; return { n: n, total: co.lessons.length, next: co.lessons.filter(function (id) { return d.indexOf(id) < 0; })[0] || null }; }
+  function focusOf() { return (store.settings && store.settings.focus) || ''; }
+  function personalList(ids, c) { return ids.map(function (id) { var P = PLANETS[id], S = SIGNS[signOf(c.pos[id])]; return '<b>' + P.name + '</b> in ' + S.name; }); }
+  // "In your chart": the lesson, applied to the person's own chart. Returns '' when there's nothing to show.
+  function inChart(id, c) {
+    var out = [];
+    try {
+      var PERSONAL = ['sun', 'moon', 'mercury', 'venus', 'mars'];
+      if (id === 'planets') {
+        out.push('Your Sun is in ' + SIGNS[signOf(c.pos.sun)].name + ', your Moon is in ' + SIGNS[signOf(c.pos.moon)].name + ', your Mars is in ' + SIGNS[signOf(c.pos.mars)].name + ' and your Venus is in ' + SIGNS[signOf(c.pos.venus)].name + '.');
+      } else if (id === 'signs') {
+        out.push(personalList(['sun', 'moon'], c).map(function (t, i) { var S = SIGNS[signOf(c.pos[i ? 'moon' : 'sun'])]; return t + ' is ' + S.el + ' + ' + S.mode; }).join('. ') + '.' + (c.hasTime ? ' Your Rising, ' + SIGNS[signOf(c.pos.asc)].name + ', is ' + SIGNS[signOf(c.pos.asc)].el + ' + ' + SIGNS[signOf(c.pos.asc)].mode + '.' : ''));
+      } else if (id === 'houses') {
+        if (c.hasTime) out.push('Your Sun sits in your ' + ord(c.houses.sun) + ' house (' + HOUSE_SHORT[c.houses.sun] + '), and your Moon is in your ' + ord(c.houses.moon) + ' (' + HOUSE_SHORT[c.houses.moon] + '). Your 1st house starts in ' + SIGNS[signOf(c.pos.asc)].name + ', the sign that was rising when you were born.');
+        else out.push('Houses need a birth time, and this chart doesn\u2019t have one yet.');
+      } else if (id === 'time') {
+        if (c.hasTime) out.push('This chart has a birth time, so your Rising sign (' + SIGNS[signOf(c.pos.asc)].name + ') and all 12 houses are marked on your wheel.');
+        else out.push('This chart has no birth time, so there\u2019s no Rising sign or houses, and your Moon is placed at noon. Add a time and they appear.');
+      } else if (id === 'aspects') {
+        var pl = c.aspects.filter(function (ap) { return ap.a !== 'asc' && ap.a !== 'mc' && ap.b !== 'asc' && ap.b !== 'mc'; });
+        var easy = pl.filter(function (ap) { return ap.asp.easy === true; })[0], hard = pl.filter(function (ap) { return ap.asp.easy === false; })[0];
+        if (easy) out.push('Your tightest flowing angle is ' + aspName(easy) + ' (' + easy.orb.toFixed(1) + '\u00B0 from exact).');
+        if (hard) out.push('Your tightest tension angle is ' + aspName(hard) + ' (' + hard.orb.toFixed(1) + '\u00B0 from exact).');
+      } else if (id === 'dignity') {
+        var notes = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].map(function (pid) { return dignityNote(pid, signOf(c.pos[pid])); }).filter(function (t) { return !!t; });
+        out.push(notes.length ? notes.slice(0, 2).join(' ') : 'None of your seven classic planets is at home, exalted, in detriment or in fall. That\u2019s completely normal: most planets sit in neutral signs.');
+      } else if (id === 'retro') {
+        var rx = c.points.filter(function (pid) { return c.retro[pid]; }).map(function (pid) { return PLANETS[pid].name; });
+        out.push(rx.length ? (rx.join(', ') + (rx.length > 1 ? ' were' : ' was') + ' retrograde when you were born.') : 'Nothing was retrograde when you were born.');
+      } else if (id === 'ruler') {
+        var rs = c.hasTime ? signOf(c.pos.asc) : signOf(c.pos.sun), rid = SIGN_RULER[rs], RP = PLANETS[rid];
+        out.push((c.hasTime ? 'Your Rising is ' : 'Your Sun is in ') + SIGNS[rs].name + ', ruled by ' + RP.name + (c.hasTime ? ', so ' + RP.name + ' is your chart ruler' : '') + '. In your chart ' + RP.name + ' is in ' + SIGNS[signOf(c.pos[rid])].name + (c.hasTime ? ', in your ' + ord(c.houses[rid]) + ' house' : '') + '.');
+      }
+    } catch (e) { return ''; }
+    return out.length ? out.join(' ') : '';
+  }
+  function lessonBlock(l, idx, co) {
+    var d = learnDone(), done = d.indexOf(l.id) >= 0, p = active(), extra = '';
+    if (co) {
+      var free = idx < co.freeCount || isPro();
+      if (!p) extra = '<div class="inchart"><div class="k">In your chart</div>Build your chart to see this lesson in your own. <button type="button" class="link" data-act="tab:onboard">Build my chart</button></div>';
+      else if (!free) extra = '<div class="inchart"><div class="k">In your chart</div>See this lesson in your own chart with Pro. The lesson itself stays free. <button type="button" class="link" data-act="paywall:learn">Unlock ' + LOCK + '</button></div>';
+      else { var t = inChart(l.id, getChart(p)); if (t) extra = '<div class="inchart"><div class="k">In your chart</div>' + t + '</div>'; }
+      extra += '<div class="lesson-actions"><button type="button" class="btn-ghost" data-act="ldone:' + l.id + '">' + (done ? 'Done \u2713 (tap to undo)' : 'Got it \u2713') + '</button></div>';
+    }
+    return '<details class="lesson' + (done ? ' done' : '') + '" id="lesson-' + l.id + '"' + (ui.lesson === l.id ? ' open' : '') + '><summary><span class="n">' + (done ? '\u2713' : (idx + 1)) + '</span><span style="flex:1">' + l.title + '</span><span class="plus" aria-hidden="true">+</span></summary><div class="body">' + l.body + extra + '</div></details>';
+  }
   function screenLearn() {
-    return '<div class="stack-s">' + (active() ? '' : '<button type="button" class="link" data-act="tab:signs">\u2190 Back to star signs</button>') + '<div style="margin-bottom:6px"><h1>Learn the system</h1><p class="lede">Short lessons on how it all works, and where the ideas came from.</p></div>' +
-      LESSONS.map(function (l, i) { return '<details class="lesson" id="lesson-' + l.id + '"' + (ui.lesson === l.id ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span><span style="flex:1">' + l.title + '</span><span class="plus" aria-hidden="true">+</span></summary><div class="body">' + l.body + '</div></details>'; }).join('') + '</div>';
+    var co = COURSES[0], pr = courseProgress(co), inCourse = co.lessons, rest = LESSONS.filter(function (l) { return inCourse.indexOf(l.id) < 0; });
+    var head = '<div class="card" style="padding:14px"><div class="small" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)">Course</div><b style="font-size:18px;font-family:var(--serif)">' + co.title + '</b><div class="small" style="margin:2px 0 10px">' + co.sub + (pr.n === pr.total ? '. Finished, nicely done.' : '. ' + pr.n + ' of ' + pr.total + ' done.') + '</div><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + pr.total + '" aria-valuenow="' + pr.n + '"><i style="width:' + Math.round(pr.n / pr.total * 100) + '%"></i></div>' + (pr.next ? '<button type="button" class="btn-ghost" style="margin-top:12px" data-act="learn:' + pr.next + '">' + (pr.n ? 'Continue' : 'Start') + ': ' + lessonById(pr.next).title + '</button>' : '') + '</div>';
+    return '<div class="stack-s">' + (active() ? '' : '<button type="button" class="link" data-act="tab:signs">\u2190 Back to star signs</button>') + '<div style="margin-bottom:6px"><h1>Learn the system</h1><p class="lede">Short lessons on how it all works, and where the ideas came from.</p></div>' + head +
+      inCourse.map(function (id, i) { return lessonBlock(lessonById(id), i, co); }).join('') +
+      '<h2 style="margin-top:14px">More lessons</h2>' + rest.map(function (l, i) { return lessonBlock(l, i, null); }).join('') + '</div>';
+  }
+
+  // ---------- What brings you here? (soft, changeable, never a gate) ----------
+  function focusCard(p) {
+    var s = store.settings, f = focusOf(), out = '';
+    if (!p || p.kind === 'pet') return '';
+    if (!f && !s.focusAsked) {
+      return '<div class="card" style="padding:14px"><b>What brings you here?</b><div class="small" style="margin:2px 0 10px">Tell us and we\u2019ll put the right things up front. You can change it any time in Settings.</div><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-act="focus:forecast">My forecast</button><button type="button" data-act="focus:learn">Learning</button><button type="button" data-act="focus:both">Both</button></div><button type="button" class="link" style="margin-top:8px" data-act="focus:skip">Not now</button></div>';
+    }
+    var pr = courseProgress(COURSES[0]);
+    if (f === 'forecast' && pr.n >= 2 && !s.nudged) {
+      return '<div class="card" style="padding:14px"><b>Getting into the learning side?</b><div class="small" style="margin:2px 0 10px">You\u2019ve finished ' + pr.n + ' lessons. Want your course on the home screen?</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-ghost" data-act="focus:both">Yes please</button><button type="button" class="btn-ghost" data-act="nudge:no">No thanks</button></div></div>';
+    }
+    if (f === 'learn' || f === 'both') {
+      var co = COURSES[0];
+      return '<div class="card" style="padding:14px"><div class="small" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)">Your course</div><b style="font-size:17px;font-family:var(--serif)">' + co.title + '</b><div class="small" style="margin:2px 0 10px">' + (pr.next ? pr.n + ' of ' + pr.total + ' done.' : 'Finished. Nicely done.') + '</div><div class="pbar"><i style="width:' + Math.round(pr.n / pr.total * 100) + '%"></i></div><button type="button" class="btn-ghost" style="margin-top:12px" data-act="' + (pr.next ? 'learn:' + pr.next : 'tab:learn') + '">' + (pr.next ? (pr.n ? 'Continue' : 'Start') + ': ' + lessonById(pr.next).title : 'Browse more lessons') + '</button></div>';
+    }
+    return out;
+  }
+  function focusSetting() {
+    var f = focusOf();
+    function b(v, t) { return '<button type="button" data-act="focus:' + v + '" aria-pressed="' + (f === v) + '">' + t + '</button>'; }
+    return '<section class="stack-s"><h2>What brings you here</h2><div class="small">Puts the right things on your home screen. Change it whenever you like.</div><div class="seg" role="group" aria-label="What brings you here" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + b('forecast', 'Forecast') + b('learn', 'Learning') + b('both', 'Both') + '</div></section>';
   }
 
   // ---------- Daily sky weather notifications (opt-in, free) ----------
@@ -3734,6 +3835,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px"><div><b id="mlabel" style="font-size:14px">Keep master numbers</b><div class="small">11, 22 and 33 don’t get reduced</div></div><button type="button" class="switch" role="switch" aria-checked="' + s.masters + '" aria-labelledby="mlabel" data-act="masters"><i></i></button></div></section>');
     // sky lines tone (free)
     out.push('<section class="stack-s"><h2>Daily sky lines</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px"><div><b id="tlabel" style="font-size:14px">Hot and spicy \uD83C\uDF36\uFE0F</b><div class="small">' + (s.tone === 'hot' ? 'On: cheeky, spicy wording. Not one for if your mum might see it.' : 'Off: clean wording, safe for anyone looking over your shoulder.') + '</div></div><button type="button" class="switch" role="switch" aria-checked="' + (s.tone === 'hot') + '" aria-labelledby="tlabel" data-act="tone"><i></i></button></div></section>');
+    out.push(focusSetting());
     out.push(pushSection());
     // feedback
     out.push('<section class="stack-s" id="feedback"><h2>Feedback</h2><p class="small" style="margin:0;color:var(--ink2)">We\u2019re a small team, so what you tell us really does shape the next update. What would you change?</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('Duology feedback') + '">Send feedback</a></section>');
@@ -3775,7 +3877,7 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
     return o.join('');
   }
   var PAY_WHY = {
-    today: 'Your sky and numbers, every day.', clicks: 'Keep every Click you check.', report: 'Your full reading.', chart: 'Unlock the rest of your chart.', aspects: 'See every aspect, explained.', place: 'Every placement, explained.', forecast: 'Your whole personal forecast.', numbers: 'All your numbers, and how they fit.',
+    today: 'Your sky and numbers, every day.', clicks: 'Keep every Click you check.', report: 'Your full reading.', chart: 'Unlock the rest of your chart.', learn: 'See every lesson in your own chart.', aspects: 'See every aspect, explained.', place: 'Every placement, explained.', forecast: 'Your whole personal forecast.', numbers: 'All your numbers, and how they fit.',
     profiles: 'Charts for the whole family.', houses: 'Choose your house system.', settings: 'Everything in Duology, unlocked.', extend: 'Add more time.'
   };
   function paywallSheet() {
@@ -4056,6 +4158,14 @@ return { TYPES: TYPES, person: person, analyse: analyse, cleanName: cleanName, c
       case 'numsys': s.numSys = arg; save(); render(); break;
       case 'masters': s.masters = !s.masters; save(); render(); break;
       case 'tone': s.tone = s.tone === 'hot' ? 'mum' : 'hot'; save(); pushTouch(); render(); break;
+      case 'focus': s.focus = (arg === 'skip') ? '' : arg; s.focusAsked = true; if (arg === 'both' || arg === 'learn') s.nudged = true; save(); render(); break;
+      case 'nudge': s.nudged = true; save(); render(); break;
+      case 'ldone':
+        var dn = learnDone(), at = dn.indexOf(arg);
+        if (at >= 0) dn.splice(at, 1); else { dn.push(arg); milestone('lesson'); }
+        ui.lesson = arg; save();
+        var cp = courseProgress(COURSES[0]); if (cp.n === cp.total && at < 0) { milestone('course'); toast('Astrology 101 finished. Nicely done.'); }
+        render(); break;
       case 'push-repair': pushEnable(); break;
       case 'push-toggle': if (pushCfg().on) pushDisable(); else pushEnable(); break;
       case 'show-all-asp': ui.showAllAsp = true; render(); break;
