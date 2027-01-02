@@ -94,7 +94,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent
 (function () {
 'use strict';
 var API = 'https://duology-counter.emblen-scott.workers.dev', LS = 'duology.counter.key';
-var EV = ['land','go','open','new','form','first','chart','read','wall','pro','gift','pair','pshare'];
+var EV = ['land','go','open','new','form','first','chart','read','wall','pro','gift','pair','pshare','r1','r7','r30','lesson','course'];
 var PLANS = [['newmoon','New Moon (30 days)'],['fullcircle','Full Circle (12 months)'],['lifetime','Written in the Stars (lifetime)'],['gift','Gift card']];
 var $ = function (s) { return document.querySelector(s); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -222,6 +222,17 @@ function salesTable(t) {
   return h + '<p class="small" style="margin:10px 0 0">Gift cards redeemed in this window: <b>' + int(t.gr) + '</b> (of ' + int(t.sales.gift.n) + ' sold in it; redemptions can be of cards sold earlier). All amounts are US dollars from Stripe.</p>';
 }
 
+
+function keepPanel(t, has) {
+  if (!has) return '<div class="notice"><b>Return tracking isn’t being counted yet.</b> Paste in <code>duology-counter-v4.js</code> and deploy the Worker, and it starts showing here.</div>';
+  var h = '<div class="grid"><div class="stat"><div class="k">Came back after 1+ day</div><div class="v">' + int(t.r1) + '</div><div class="d flat">' + pctTxt(t.r1, t.new) + ' of new devices</div></div>' +
+    '<div class="stat"><div class="k">Back after 7+ days</div><div class="v">' + int(t.r7) + '</div><div class="d flat">' + pctTxt(t.r7, t.new) + ' of new devices</div></div>' +
+    '<div class="stat"><div class="k">Back after 30+ days</div><div class="v">' + int(t.r30) + '</div></div>' +
+    '<div class="stat"><div class="k">Lessons marked done</div><div class="v">' + int(t.lesson) + '</div></div>' +
+    '<div class="stat"><div class="k">Courses finished</div><div class="v">' + int(t.course) + '</div></div></div>';
+  return h + '<p class="small" style="margin:10px 0 0">Each device sends its “came back” tick once. Only devices that first opened the app after the return-tracking update can send it, so the percentages start low and firm up over the first few weeks. Devices that were already around are left out on purpose. Your own testing is in here too.</p>';
+}
+
 function clickPanel(t, hasPair) {
   if (!hasPair) return '<div class="notice"><b>Click isn’t being counted yet.</b> The counter Worker is still on v2, which refuses the two Click events (<code>pair</code> and <code>pshare</code>). Paste in <code>duology-counter-v3.js</code> and deploy, and Click checks will start showing here from then on. Anything sent before that is gone.</div>';
   var h = '<div class="grid"><div class="stat"><div class="k">Click checks made</div><div class="v">' + int(t.pair) + '</div></div><div class="stat"><div class="k">Shared</div><div class="v">' + int(t.pshare) + '</div><div class="d flat">' + pctTxt(t.pshare, t.pair) + ' of checks</div></div></div>';
@@ -298,6 +309,16 @@ function report() {
   if (!ks.length) L.push('No app opens recorded in this window.');
   ks.forEach(function (k) { L.push('- ' + k + ' ' + (k === 'XX' ? 'Unknown' : (dn ? (dn.of(k) || k) : k)) + ': ' + int(t.c[k])); });
   L.push('');
+  L.push('## Do people come back?');
+  if (!R.hasKeep) L.push('Not counted yet: the counter Worker needs v4.');
+  else {
+    L.push('- Came back after 1+ day: ' + int(t.r1) + ' (' + pctTxt(t.r1, t.new) + ' of new devices)' + chg(t.r1, pv && pv.r1));
+    L.push('- Back after 7+ days: ' + int(t.r7) + ' (' + pctTxt(t.r7, t.new) + ' of new devices)' + chg(t.r7, pv && pv.r7));
+    L.push('- Back after 30+ days: ' + int(t.r30));
+    L.push('- Lessons marked done: ' + int(t.lesson) + '; courses finished: ' + int(t.course));
+    L.push('- Note: only devices first seen after the return-tracking app update can send these, so percentages start low and firm up over the first few weeks. Includes your own testing.');
+  }
+  L.push('');
   L.push('## Click');
   if (!R.hasPair) L.push('Not counted yet: the counter Worker is still on v2, which refuses the pair and pshare events.');
   else {
@@ -346,6 +367,7 @@ function render(data, n, compare) {
   var curRows = all.filter(function (d) { return curDates.indexOf(d.date) >= 0; }), prevRows = all.filter(function (d) { return prevDates.indexOf(d.date) >= 0; });
   var cur = agg(curRows), prev = compare ? agg(prevRows) : null, P = function (k) { return prev ? prev[k] : null; };
   var hasPair = !!(data && data.total && typeof data.total.pair === 'number');
+  var hasKeep = !!(data && data.total && typeof data.total.r1 === 'number');
   var chron = curDates.slice().reverse(), byDate = {}; curRows.forEach(function (d) { byDate[d.date] = agg([d]); });
   var series = function (fn) { return chron.map(function (d) { return byDate[d] ? fn(byDate[d]) : 0; }); };
   var out = '';
@@ -360,9 +382,10 @@ function render(data, n, compare) {
   out += '<section class="card"><h2>Sales</h2>' + salesTable(cur) + '</section>';
   out += '<section class="card"><h2>Where visitors came from</h2>' + sources(cur) + '</section>';
   out += '<section class="card"><h2>Countries</h2>' + countries(cur) + '</section>';
+  out += '<section class="card"><h2>Do people come back?</h2>' + keepPanel(cur, hasKeep) + '</section>';
   out += '<section class="card"><h2>Click</h2>' + clickPanel(cur, hasPair) + '</section>';
   out += '<section class="card"><details><summary>Every day in this window</summary>' + dailyTable(curRows) + '</details></section>';
-  LAST = { cur: cur, prev: prev, n: n, compare: compare, curDates: curDates, prevDates: prevDates, curRows: curRows, hasPair: hasPair };
+  LAST = { cur: cur, prev: prev, n: n, compare: compare, curDates: curDates, prevDates: prevDates, curRows: curRows, hasPair: hasPair, hasKeep: hasKeep };
   var el = $('#out'); el.innerHTML = out; el.hidden = false;
   $('#copyrep').addEventListener('click', copyReport); $('#dlrep').addEventListener('click', downloadReport);
 }
